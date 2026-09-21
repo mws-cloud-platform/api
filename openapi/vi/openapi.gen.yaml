@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Virtual Infrastructure
   description: Публичная спецификация сервиса Virtual Infrastructure
 
@@ -11,7 +11,7 @@ servers:
   - url: https://vi.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /vi/v1/resources/vdcs:calculate:
@@ -20,8 +20,7 @@ paths:
         - vDC
       summary: Калькулятор vdc
       operationId: CalculateVDC
-      security:
-        - {}
+      security: []
       requestBody:
         description: параметры VDC
         required: true
@@ -56,7 +55,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список VDC
@@ -81,7 +80,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_vdcName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Начата процедура включения Distributed Firewall
@@ -111,7 +110,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_vdcName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Начата процедура выключения Distributed Firewall
@@ -141,7 +140,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_vdcName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: параметры VDC
         required: true
@@ -172,7 +171,7 @@ paths:
         - $ref: "#/components/parameters/path_vdcName"
         - $ref: "#/components/parameters/query_waitNew"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Информация о VDC
@@ -201,7 +200,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/query_purge"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Информация о VDC
@@ -224,8 +223,7 @@ paths:
         - backupPolicy
       summary: Калькулятор стоимости для политики резервного копирования
       operationId: CalculateBackupPolicy
-      security:
-        - {}
+      security: []
       requestBody:
         description: Параметры политики резервного копирования
         required: true
@@ -260,7 +258,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список политик резервного копирования
@@ -285,7 +283,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_backupPolicyName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Параметры политики резервного копирования
         required: true
@@ -316,7 +314,7 @@ paths:
         - $ref: "#/components/parameters/path_backupPolicyName"
         - $ref: "#/components/parameters/query_waitNew"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Информация о политике резервного копирования
@@ -345,7 +343,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/query_purge"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Информация о политике резервного копирования
@@ -371,7 +369,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Listing VI zones
@@ -402,7 +400,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Get Project Stats
@@ -426,7 +424,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Listing storage types
@@ -457,7 +455,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Listing segments
@@ -488,7 +486,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Listing network zone types
@@ -519,7 +517,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Listing network QoS profiles
@@ -550,7 +548,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список ЦОДов
@@ -1637,11 +1635,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     path_backupPolicyName:

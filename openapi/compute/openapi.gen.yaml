@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Compute
   description: Публичная спецификация сервиса Compute
 
@@ -11,7 +11,7 @@ servers:
   - url: https://compute.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /compute/v1/vmTypes:
@@ -39,7 +39,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список типов виртуальных машин
@@ -63,7 +63,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_vmType"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -103,7 +103,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -138,7 +138,7 @@ paths:
         - $ref: "#/components/parameters/path_type"
         - $ref: "#/components/parameters/query_waitNew"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -187,7 +187,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список виртуальных машин
@@ -236,7 +236,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_virtualMachine"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения виртуальной машины
         required: true
@@ -266,7 +266,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_virtualMachine"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -290,7 +290,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_virtualMachine"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "202":
           description: Запрос на удаление виртуальной машины принят
@@ -313,7 +313,7 @@ paths:
         - $ref: "#/components/parameters/path_project_1758db71"
         - $ref: "#/components/parameters/query_family"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -361,7 +361,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -420,7 +420,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/header_Idempotency-Key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Новые параметры для образа
         required: true
@@ -451,7 +451,7 @@ paths:
         - $ref: "#/components/parameters/path_image"
         - $ref: "#/components/parameters/query_waitNew"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -477,7 +477,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/header_Idempotency-Key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Успешный ответ (пустое тело ответа)
@@ -530,7 +530,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -589,7 +589,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/header_Idempotency-Key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Новые параметры диска
         required: true
@@ -620,7 +620,7 @@ paths:
         - $ref: "#/components/parameters/path_disk"
         - $ref: "#/components/parameters/query_waitNew"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -646,7 +646,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/header_Idempotency-Key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Успешный ответ (пустое тело ответа)
@@ -690,7 +690,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -749,7 +749,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/header_Idempotency-Key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для обновления резервной копии диска
         required: true
@@ -780,7 +780,7 @@ paths:
         - $ref: "#/components/parameters/path_diskBackup"
         - $ref: "#/components/parameters/query_waitNew"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -806,7 +806,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/header_Idempotency-Key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Успешный ответ (пустое тело ответа)
@@ -828,7 +828,7 @@ paths:
         - $ref: "#/components/parameters/path_virtualMachine_fee3aaeb"
         - $ref: "#/components/parameters/query_serialPort"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -4446,11 +4446,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Key Management Service (KMS)
   description: Публичная спецификация сервиса Key Management Service (KMS)
 
@@ -11,7 +11,7 @@ servers:
   - url: https://kms.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /kms/v1/projects/{project}/cryptoKeys:
@@ -45,7 +45,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -71,7 +71,7 @@ paths:
         - $ref: "#/components/parameters/path_key"
         - $ref: "#/components/parameters/query_destructionIntervalDays"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -96,7 +96,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -121,7 +121,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -169,7 +169,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -204,7 +204,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -229,7 +229,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         content:
           application/json:
@@ -259,7 +259,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         content:
           application/json:
@@ -289,7 +289,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         content:
           application/json:
@@ -319,7 +319,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_destinationKey"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         content:
           application/json:
@@ -371,7 +371,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/path_key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -398,7 +398,7 @@ paths:
         - $ref: "#/components/parameters/path_version"
         - $ref: "#/components/parameters/query_destructionIntervalDays"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -424,7 +424,7 @@ paths:
         - $ref: "#/components/parameters/path_key"
         - $ref: "#/components/parameters/path_version"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -473,7 +473,7 @@ paths:
         - $ref: "#/components/parameters/path_key"
         - $ref: "#/components/parameters/path_version"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -503,7 +503,7 @@ paths:
         - $ref: "#/components/parameters/path_key"
         - $ref: "#/components/parameters/path_version"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -551,7 +551,7 @@ paths:
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_filter"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -600,7 +600,7 @@ paths:
         - $ref: "#/components/parameters/path_key"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -636,7 +636,7 @@ paths:
         - $ref: "#/components/parameters/path_key"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -660,7 +660,7 @@ paths:
         - $ref: "#/components/parameters/path_key"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No Content
@@ -2027,11 +2027,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

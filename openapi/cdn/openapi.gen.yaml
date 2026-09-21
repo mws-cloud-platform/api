@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Content Delivery Network (CDN)
   description: Публичная спецификация сервиса Content Delivery Network (CDN)
 
@@ -11,7 +11,7 @@ servers:
   - url: https://cdn.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /cdn/v1/projects/{project}/cdnResources:
@@ -46,7 +46,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список CDN-ресурсов
@@ -95,7 +95,7 @@ paths:
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/path_cdnResource"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -124,7 +124,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cdnResource"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Актуальное состояние ресурса
@@ -151,7 +151,7 @@ paths:
         - $ref: "#/components/parameters/query_cascade"
         - $ref: "#/components/parameters/path_cdnResource"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Ресурс удалён
@@ -195,7 +195,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeleted"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список задач на управление кешем CDN
@@ -222,7 +222,7 @@ paths:
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/path_cacheTask"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Задача на управление кешем CDN
         required: true
@@ -252,7 +252,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cacheTask"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Актуальное состояние ресурса
@@ -274,8 +274,7 @@ paths:
       summary: Получение полного списка IP-префиксов CDN-серверов
       description: Получение полного списка IP-префиксов CDN-серверов
       operationId: GetEgressIps
-      security:
-        - {}
+      security: []
       responses:
         "200":
           description: Cписок IP префиксов
@@ -321,7 +320,7 @@ paths:
         - $ref: "#/components/parameters/query_groupBy"
         - $ref: "#/components/parameters/query_metrics"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Статистика доставки контента за период
@@ -2395,11 +2394,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

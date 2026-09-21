@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Network Load Balancer (NLB)
   description: Публичная спецификация сервиса Network Load Balancer (NLB)
 
@@ -11,7 +11,7 @@ servers:
   - url: https://vpc.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /nlb/v1/projects/{project}/nlbs:
@@ -43,7 +43,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -88,7 +88,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -138,7 +138,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения сетевого балансировщика нагрузки.
         required: true
@@ -169,7 +169,7 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_nlb"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -195,7 +195,7 @@ paths:
         - $ref: "#/components/parameters/path_nlb"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No content
@@ -1859,11 +1859,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

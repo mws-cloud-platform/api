@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: GPT Model Hub
   description: Публичная спецификация сервиса GPT Model Hub
 
@@ -11,7 +11,7 @@ servers:
   - url: https://gpt.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /gpt/v1/projects/{project}/models:
@@ -51,7 +51,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeprecated"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ, содержащий страницу моделей
@@ -88,7 +88,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_modelName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Запрошенная модель
@@ -141,7 +141,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ, содержащий страницу деплойментов моделей
@@ -202,7 +202,7 @@ paths:
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/path_deploymentName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Тело ресурса деплоймента, содержащее желаемую спецификацию.
         required: true
@@ -239,7 +239,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_deploymentName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Запрошенный деплоймент
@@ -266,7 +266,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_deploymentName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Деплоймент модели успешно удален. Тело ответа не возвращается
@@ -770,11 +770,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

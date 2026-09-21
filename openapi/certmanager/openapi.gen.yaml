@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Certificate Manager
   description: Публичная спецификация сервиса Certificate Manager
 
@@ -11,7 +11,7 @@ servers:
   - url: https://certmanager.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /certmanager/v1/projects/{project}/certificates/{name}/certificateRoleBindings:
@@ -48,7 +48,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -97,7 +97,7 @@ paths:
         - $ref: "#/components/parameters/path_name"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -133,7 +133,7 @@ paths:
         - $ref: "#/components/parameters/path_name"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -157,7 +157,7 @@ paths:
         - $ref: "#/components/parameters/path_name"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No Content
@@ -179,8 +179,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_name_5d3a1d22"
         - $ref: "#/components/parameters/path_token"
-      security:
-        - {}
+      security: []
       responses:
         "200":
           description: Challenge content retrieved successfully
@@ -230,7 +229,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -255,7 +254,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_name_6b4baed7"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -304,7 +303,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -339,7 +338,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_name"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -364,7 +363,7 @@ paths:
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "202":
           description: Accepted
@@ -1579,11 +1578,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

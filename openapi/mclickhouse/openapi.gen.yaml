@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Managed ClickHouse
   description: Публичная спецификация сервиса Managed ClickHouse
 
@@ -11,7 +11,7 @@ servers:
   - url: https://mclickhouse.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /mclickhouse/v1/projects/{project}/clusters:
@@ -50,7 +50,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeleted"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список кластеров ClickHouse
@@ -77,7 +77,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Остановка кластера ClickHouse инициирована
@@ -104,7 +104,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Запуск кластера ClickHouse инициирован
@@ -154,7 +154,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения кластера ClickHouse
         content:
@@ -184,7 +184,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Информация о кластере ClickHouse
@@ -210,7 +210,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/query_purge"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Кластер ClickHouse удалён
@@ -232,7 +232,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/query_version"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список доступных параметров конфигурации ClickHouse
@@ -277,7 +277,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeleted"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список пользователей кластера ClickHouse
@@ -328,7 +328,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения пользователя кластера ClickHouse
         required: true
@@ -366,7 +366,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeleted"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список резервных копий кластера ClickHouse
@@ -417,7 +417,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания резервной копии кластера ClickHouse
         required: true
@@ -449,7 +449,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_backup"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Информация о резервной копии кластера ClickHouse
@@ -476,7 +476,7 @@ paths:
         - $ref: "#/components/parameters/path_backup"
         - $ref: "#/components/parameters/query_purge"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Резервная копия кластера ClickHouse удалена
@@ -500,7 +500,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_backup"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Параметры восстановления из резервной копии
         content:
@@ -532,7 +532,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/query_region"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список доступных типов ВМ для кластера ClickHouse
@@ -2775,11 +2775,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

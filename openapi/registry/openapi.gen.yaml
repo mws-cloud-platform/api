@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Artifact Registry
   description: Публичная спецификация сервиса Artifact Registry
 
@@ -11,7 +11,7 @@ servers:
   - url: https://registry.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /registry/v1/projects/{project}/registries:
@@ -50,7 +50,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список реестров
@@ -97,7 +97,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_registry"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения реестра
         required: true
@@ -135,7 +135,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_registry"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -158,7 +158,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_registry"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Реестр удален
@@ -203,7 +203,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список репозиториев
@@ -251,7 +251,7 @@ paths:
         - $ref: "#/components/parameters/path_registry"
         - $ref: "#/components/parameters/path_repository"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения репозитория
         required: true
@@ -290,7 +290,7 @@ paths:
         - $ref: "#/components/parameters/path_registry"
         - $ref: "#/components/parameters/path_repository"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -314,7 +314,7 @@ paths:
         - $ref: "#/components/parameters/path_registry"
         - $ref: "#/components/parameters/path_repository"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Репозиторий удален
@@ -360,7 +360,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список политик жизненного цикла реестра
@@ -408,7 +408,7 @@ paths:
         - $ref: "#/components/parameters/path_registry"
         - $ref: "#/components/parameters/path_policy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения политики жизненного цикла реестра
         required: true
@@ -445,7 +445,7 @@ paths:
         - $ref: "#/components/parameters/path_registry"
         - $ref: "#/components/parameters/path_policy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -469,7 +469,7 @@ paths:
         - $ref: "#/components/parameters/path_registry"
         - $ref: "#/components/parameters/path_policy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Политика жизненного цикла образов в реестре удалена
@@ -515,7 +515,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список артефактов
@@ -542,7 +542,7 @@ paths:
         - $ref: "#/components/parameters/path_repository"
         - $ref: "#/components/parameters/path_digest"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -569,7 +569,7 @@ paths:
         - $ref: "#/components/parameters/path_repository"
         - $ref: "#/components/parameters/path_digest"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Запрос на сканирование артефакта принят
@@ -598,7 +598,7 @@ paths:
         - $ref: "#/components/parameters/query_reportType"
         - $ref: "#/components/parameters/query_noRedirect"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Метаданные отчёта сканирования или сам отчет
@@ -1488,11 +1488,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     path_digest:

@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Managed Kubernetes
   description: Публичная спецификация сервиса Managed Kubernetes
 
@@ -11,7 +11,7 @@ servers:
   - url: https://mk8s.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /mk8s/v1/projects/{project}/stats:
@@ -23,7 +23,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Статистика Managed Kubernetes в проекте
@@ -47,7 +47,7 @@ paths:
       parameters:
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список доступных релизных каналов
@@ -97,7 +97,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список кластеров Managed Kubernetes
@@ -145,7 +145,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_updateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Конфигурация кластера Managed Kubernetes
         required: true
@@ -175,7 +175,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_clusterName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Конфигурация кластера Managed Kubernetes
@@ -199,7 +199,7 @@ paths:
         - $ref: "#/components/parameters/path_clusterName"
         - $ref: "#/components/parameters/header_Idempotency-Key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Ответ без содержимого
@@ -223,7 +223,7 @@ paths:
         - $ref: "#/components/parameters/query_clusterName"
         - $ref: "#/components/parameters/query_nodeGroupName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список доступных версий Kubernetes
@@ -275,7 +275,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список групп узлов Managed Kubernetes
@@ -324,7 +324,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_updateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Конфигурация группы узлов Managed Kubernetes
         required: true
@@ -355,7 +355,7 @@ paths:
         - $ref: "#/components/parameters/path_clusterName"
         - $ref: "#/components/parameters/path_nodeGroupName"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Конфигурация группы узлов Managed Kubernetes
@@ -380,7 +380,7 @@ paths:
         - $ref: "#/components/parameters/path_nodeGroupName"
         - $ref: "#/components/parameters/header_Idempotency-Key"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Ответ без содержимого
@@ -2479,11 +2479,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Virtual Private Cloud (VPC)
   description: Публичная спецификация сервиса Virtual Private Cloud (VPC)
 
@@ -11,7 +11,7 @@ servers:
   - url: https://vpc.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /vpc/v1/projects/{project}/networks:
@@ -47,7 +47,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -96,7 +96,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения сети
         required: true
@@ -126,7 +126,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_network"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -151,7 +151,7 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -191,7 +191,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -240,7 +240,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -289,7 +289,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения внешнего IP-адреса
         content:
@@ -318,7 +318,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_externalAddress"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -343,7 +343,7 @@ paths:
         - $ref: "#/components/parameters/path_externalAddress"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -390,7 +390,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -440,7 +440,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения подсети
         required: true
@@ -471,7 +471,7 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_subnet"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -497,7 +497,7 @@ paths:
         - $ref: "#/components/parameters/path_subnet"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -538,7 +538,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -588,7 +588,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения маршрута
         required: true
@@ -619,7 +619,7 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_route"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -645,7 +645,7 @@ paths:
         - $ref: "#/components/parameters/path_route"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -686,7 +686,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -736,7 +736,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения One-to-One NAT
         required: true
@@ -767,7 +767,7 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_oneToOneNat"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -793,7 +793,7 @@ paths:
         - $ref: "#/components/parameters/path_oneToOneNat"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -840,7 +840,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -890,7 +890,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения правила файрвола
         required: true
@@ -921,7 +921,7 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_firewallRule"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -947,7 +947,7 @@ paths:
         - $ref: "#/components/parameters/path_firewallRule"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -988,7 +988,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -1038,7 +1038,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения Egress NAT
         required: true
@@ -1069,7 +1069,7 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_egressNat"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -1095,7 +1095,7 @@ paths:
         - $ref: "#/components/parameters/path_egressNat"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -1144,7 +1144,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -1194,7 +1194,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения IP-адреса
         content:
@@ -1224,7 +1224,7 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_address"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -1250,7 +1250,7 @@ paths:
         - $ref: "#/components/parameters/path_address"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -1293,7 +1293,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -1343,7 +1343,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Данные для создания или изменения группы адресов
         content:
@@ -1373,7 +1373,7 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_addressGroup"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -1399,7 +1399,7 @@ paths:
         - $ref: "#/components/parameters/path_addressGroup"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No content
@@ -4077,11 +4077,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

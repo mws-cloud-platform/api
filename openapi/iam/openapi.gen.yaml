@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Identity and Access Management (IAM)
   description: Публичная спецификация сервиса Identity and Access Management (IAM)
 
@@ -11,7 +11,7 @@ servers:
   - url: https://iam.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /iam/v2/tokens/:issueServiceAccountToken:
@@ -24,7 +24,7 @@ paths:
         - $ref: "#/components/parameters/query_serviceAccount"
       security:
         - {}
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -46,7 +46,7 @@ paths:
       summary: Отозвать токен
       operationId: Revoke
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -74,7 +74,7 @@ paths:
       summary: Генерирует сессионный токен для использования в storage. Субъект в сессионном токене тот же самый, что в токене доступа (Authorization заголовок)
       operationId: IssueSessionToken
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -103,7 +103,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeleted"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -152,7 +152,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -187,7 +187,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_serviceAccount"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -213,7 +213,7 @@ paths:
         - $ref: "#/components/parameters/query_ifExist"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Успешное удаление
@@ -238,7 +238,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список HMAC-ключей
@@ -288,7 +288,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -324,7 +324,7 @@ paths:
         - $ref: "#/components/parameters/path_keyName"
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -351,7 +351,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/query_cascade"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -374,7 +374,7 @@ paths:
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -426,7 +426,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -462,7 +462,7 @@ paths:
         - $ref: "#/components/parameters/path_authorizedKey"
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Успешный ответ
@@ -488,7 +488,7 @@ paths:
         - $ref: "#/components/parameters/query_ifExist"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -539,7 +539,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -576,8 +576,7 @@ paths:
         - $ref: "#/components/parameters/path_serviceAccount"
         - $ref: "#/components/parameters/path_authorizedKey"
         - $ref: "#/components/parameters/path_project"
-      security:
-        - {}
+      security: []
       responses:
         "200":
           description: Успешный ответ
@@ -605,7 +604,7 @@ paths:
         - $ref: "#/components/parameters/query_ifExist"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -630,7 +629,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Список API-ключей
@@ -680,7 +679,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -716,7 +715,7 @@ paths:
         - $ref: "#/components/parameters/path_apiKey"
         - $ref: "#/components/parameters/path_project"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Информация об API-ключе
@@ -743,7 +742,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/query_cascade"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: Пустой ответ
@@ -1533,11 +1532,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

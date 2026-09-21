@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Secret Manager
   description: Публичная спецификация сервиса Secret Manager
 
@@ -11,7 +11,7 @@ servers:
   - url: https://secretmanager.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /secretmanager/v1/projects/{project}/secrets:
@@ -42,7 +42,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -67,7 +67,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_name"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -124,7 +124,7 @@ paths:
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/path_name_10462e60"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -159,7 +159,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_name_10462e60"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -186,7 +186,7 @@ paths:
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/path_name_10462e60"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No Content
@@ -207,7 +207,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_name_10462e60"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -257,7 +257,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/path_name_10462e60"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -283,7 +283,7 @@ paths:
         - $ref: "#/components/parameters/path_name_10462e60"
         - $ref: "#/components/parameters/path_version"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -335,7 +335,7 @@ paths:
         - $ref: "#/components/parameters/path_name_10462e60"
         - $ref: "#/components/parameters/path_version"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -365,7 +365,7 @@ paths:
         - $ref: "#/components/parameters/path_name_10462e60"
         - $ref: "#/components/parameters/path_version"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -392,7 +392,7 @@ paths:
         - $ref: "#/components/parameters/path_name_10462e60"
         - $ref: "#/components/parameters/path_version"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No Content
@@ -437,7 +437,7 @@ paths:
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -486,7 +486,7 @@ paths:
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_updateOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         required: true
         content:
@@ -522,7 +522,7 @@ paths:
         - $ref: "#/components/parameters/path_name_10462e60"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -546,7 +546,7 @@ paths:
         - $ref: "#/components/parameters/path_name_10462e60"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No Content
@@ -1622,11 +1622,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:

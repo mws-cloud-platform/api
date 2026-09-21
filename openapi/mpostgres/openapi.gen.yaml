@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.6.0
+  version: 0.8.0
   title: Managed PostgreSQL
   description: Публичная спецификация сервиса Managed PostgreSQL
 
@@ -11,7 +11,7 @@ servers:
   - url: https://mpostgres.mwsapis.ru
 
 security:
-  - BearerAuth: []
+  - Authorization: []
 
 paths:
   /mpostgres/v1/projects/{project}/clusters:
@@ -53,7 +53,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeleted"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -79,7 +79,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -105,7 +105,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -131,7 +131,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Cluster restore
         required: true
@@ -186,7 +186,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Update Postgres cluster
         required: true
@@ -217,7 +217,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -241,7 +241,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No content
@@ -263,7 +263,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Тело запроса для выполнения switchover в кластере managed postgres
         required: true
@@ -311,7 +311,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeleted"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -360,7 +360,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Update Postgres cluster user
         required: true
@@ -392,7 +392,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_user"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -417,7 +417,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_user"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No content
@@ -458,7 +458,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeleted"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -507,7 +507,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Update Postgres cluster database
         required: true
@@ -539,7 +539,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_database"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -564,7 +564,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_database"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No content
@@ -615,7 +615,7 @@ paths:
         - $ref: "#/components/parameters/query_orderBy"
         - $ref: "#/components/parameters/query_showDeleted"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -664,7 +664,7 @@ paths:
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
       security:
-        - BearerAuth: []
+        - Authorization: []
       requestBody:
         description: Upsert Postgres backup
         required: true
@@ -696,7 +696,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_backup"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "200":
           description: Success
@@ -721,7 +721,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_backup"
       security:
-        - BearerAuth: []
+        - Authorization: []
       responses:
         "204":
           description: No content
@@ -2810,11 +2810,10 @@ components:
         - "EXPONENTIAL"
 
   securitySchemes:
-    BearerAuth:
+    Authorization:
       description: Токен авторизации IAM
-      type: apiKey
-      in: header
-      name: Authorization
+      type: http
+      scheme: bearer
 
   parameters:
     header_Idempotency-Key:
