@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Certificate Manager
   description: Публичная спецификация сервиса Certificate Manager
 
@@ -177,7 +177,7 @@ paths:
       operationId: GetChallengeToken
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_5d3a1d22"
+        - $ref: "#/components/parameters/path_name_d65f90e0"
         - $ref: "#/components/parameters/path_token"
       security: []
       responses:
@@ -252,7 +252,7 @@ paths:
       operationId: GetCertificateContent
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_6b4baed7"
+        - $ref: "#/components/parameters/path_name_7c9992c0"
       security:
         - Authorization: []
       responses:
@@ -694,8 +694,22 @@ components:
         - value
 
     CommonRoleBindingStatusResponse:
+      type: object
       description: Текущее состояние привязки роли, вычисляемое системой
-      $ref: '#/components/schemas/ResourceStatusResponse'
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            roleBinding:
+              allOf:
+                - $ref: '#/components/schemas/CommonRoleBindingStatusSpecResponse'
+              description: Состояние обработки привязки роли системой
+              nullable: true
+            active:
+              allOf:
+                - $ref: '#/components/schemas/CommonRoleBindingActiveStatusResponse'
+              description: Состояние активности привязки роли
+              nullable: true
 
     ResourceStatusResponse:
       type: object
@@ -728,6 +742,19 @@ components:
         - "OK"
         - "FAILED"
         - "PROCESSING"
+
+    CommonRoleBindingStatusSpecResponse:
+      description: Состояние обработки привязки роли системой
+      $ref: '#/components/schemas/ResourceStatusResponse'
+
+    CommonRoleBindingActiveStatusResponse:
+      type: object
+      description: Состояние активности привязки роли
+      properties:
+        roleBindingState:
+          type: boolean
+          description: Привязка роли активна/не активна
+          default: true
 
     CertificateRoleBindingRequest:
       type: object
@@ -1166,6 +1193,17 @@ components:
     CertificateStatusDetailsResponse:
       type: object
       properties:
+        keyAlgorithm:
+          $ref: '#/components/schemas/CertificateKeyAlgorithm'
+          description: Алгоритм ключа сертификата
+        supportedPrivateKeyFormats:
+          type: array
+          description: |-
+            Форматы экспорта закрытого ключа, доступные для параметра `privateKeyFormat` при скачивании сертификата.
+            Для ключей `RSA`: `PKCS1` и `PKCS8`; для ключей `EC`: `SEC1` и `PKCS8`;
+            для ключей `ED25519` и `ED448`: только `PKCS8`
+          items:
+            $ref: '#/components/schemas/PrivateKeyFormat'
         serial:
           type: string
           description: Серийный номер сертификата
@@ -1194,12 +1232,31 @@ components:
           items:
             $ref: '#/components/schemas/CertificateDomain'
       required:
+        - keyAlgorithm
+        - supportedPrivateKeyFormats
         - serial
         - issuer
         - subject
         - notAfter
         - notBefore
         - domains
+
+    CertificateKeyAlgorithm:
+      type: string
+      description: Алгоритм ключа сертификата
+      enum:
+        - "RSA"
+        - "EC"
+        - "ED25519"
+        - "ED448"
+
+    PrivateKeyFormat:
+      type: string
+      description: Формат экспорта закрытого ключа сертификата
+      enum:
+        - "PKCS1"
+        - "PKCS8"
+        - "SEC1"
 
     CertificateDomain:
       type: string
@@ -1601,20 +1658,20 @@ components:
       schema:
         type: string
 
-    path_name_5d3a1d22:
-      name: name
-      in: path
-      required: true
-      description: Certificate name.
-      style: simple
-      schema:
-        type: string
-
-    path_name_6b4baed7:
+    path_name_7c9992c0:
       name: name
       in: path
       required: true
       description: Имя сертификата, содержимое которого нужно получить
+      style: simple
+      schema:
+        type: string
+
+    path_name_d65f90e0:
+      name: name
+      in: path
+      required: true
+      description: Certificate name.
       style: simple
       schema:
         type: string

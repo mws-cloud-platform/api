@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Compute
   description: Публичная спецификация сервиса Compute
 
@@ -48,7 +48,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/VmTypesListResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 429, 499, 500
           content:
             application/json:
               schema:
@@ -72,7 +72,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/VmTypeResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 429, 499, 500
           content:
             application/json:
               schema:
@@ -167,6 +167,7 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `metadata.id.name`
           - `metadata.displayName`
+          - `spec.placementGroup`
           - `status.network.networkInterfaces.addresses.ipAddress`
           - `status.network.networkInterfaces.addresses.oneToOneNat.external.ipAddress`
           - `status.region`
@@ -196,7 +197,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/VirtualMachinesListResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 429, 499, 500
           content:
             application/json:
               schema:
@@ -252,7 +253,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/VirtualMachineResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 409, 412, 422, 499, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 409, 412, 422, 429, 499, 500
           content:
             application/json:
               schema:
@@ -275,7 +276,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/VirtualMachineResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 429, 499, 500
           content:
             application/json:
               schema:
@@ -297,7 +298,7 @@ paths:
         "204":
           description: Виртуальная машина удалена
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 422, 499, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 422, 429, 499, 500
           content:
             application/json:
               schema:
@@ -310,7 +311,7 @@ paths:
       summary: Получить последний созданный образ в рамках проекта и семейства
       operationId: LatestImage
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/query_family"
       security:
         - Authorization: []
@@ -332,7 +333,7 @@ paths:
     get:
       tags:
         - image
-      summary: Получить список образов
+      summary: Получить список образов. Образы из каталога MWS находятся в системных проектах mws-<os>, например, mws-ubuntu, mws-debian
       description: |-
         Операция позволяет получить список ресурсов
       
@@ -355,7 +356,7 @@ paths:
           - `status.encryption.keyActivity`
       operationId: ListImages
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_filter"
@@ -413,7 +414,7 @@ paths:
         Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
       operationId: UpsertImage
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/path_image"
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_updateOnly"
@@ -447,7 +448,7 @@ paths:
       summary: Получить информацию об образе
       operationId: GetImage
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/path_image"
         - $ref: "#/components/parameters/query_waitNew"
       security:
@@ -471,7 +472,7 @@ paths:
       summary: Удалить образ
       operationId: DeleteImage
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/path_image"
         - $ref: "#/components/parameters/query_purge"
         - $ref: "#/components/parameters/query_validateOnly"
@@ -524,7 +525,7 @@ paths:
           - `status.encryption.keyActivity`
       operationId: ListDisks
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_filter"
@@ -582,7 +583,7 @@ paths:
         Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
       operationId: UpsertDisk
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/path_disk"
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_updateOnly"
@@ -616,7 +617,7 @@ paths:
       summary: Получить информацию о диске
       operationId: GetDisk
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/path_disk"
         - $ref: "#/components/parameters/query_waitNew"
       security:
@@ -640,7 +641,7 @@ paths:
       summary: Удалить диск
       operationId: DeleteDisk
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/path_disk"
         - $ref: "#/components/parameters/query_purge"
         - $ref: "#/components/parameters/query_validateOnly"
@@ -684,7 +685,7 @@ paths:
           - `status.encryption.keyActivity`
       operationId: ListDiskBackups
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_filter"
@@ -742,7 +743,7 @@ paths:
         Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
       operationId: UpsertDiskBackup
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/path_diskBackup"
         - $ref: "#/components/parameters/query_createOnly"
         - $ref: "#/components/parameters/query_updateOnly"
@@ -776,7 +777,7 @@ paths:
       summary: Получить информацию о резервной копии диска
       operationId: GetDiskBackup
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/path_diskBackup"
         - $ref: "#/components/parameters/query_waitNew"
       security:
@@ -800,7 +801,7 @@ paths:
       summary: Удалить резервную копию диска
       operationId: DeleteDiskBackup
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
         - $ref: "#/components/parameters/path_diskBackup"
         - $ref: "#/components/parameters/query_purge"
         - $ref: "#/components/parameters/query_validateOnly"
@@ -824,8 +825,8 @@ paths:
       summary: Get serial console output from virtual machine
       operationId: GetComputeSerialPortOutput
       parameters:
-        - $ref: "#/components/parameters/path_project_1758db71"
-        - $ref: "#/components/parameters/path_virtualMachine_fee3aaeb"
+        - $ref: "#/components/parameters/path_project_4ccd6010"
+        - $ref: "#/components/parameters/path_virtualMachine_1082a04f"
         - $ref: "#/components/parameters/query_serialPort"
       security:
         - Authorization: []
@@ -1674,7 +1675,7 @@ components:
             image:
               type: string
               description: |-
-                Ссылка на образ
+                Ссылка на образ. Образы из каталога MWS находятся в системных проектах mws-<os>, например, mws-ubuntu, mws-debian
               
                 Строка в форматах:
                   Полный формат:
@@ -2690,7 +2691,7 @@ components:
             image:
               type: string
               description: |-
-                Ссылка на образ
+                Ссылка на образ. Образы из каталога MWS находятся в системных проектах mws-<os>, например, mws-ubuntu, mws-debian
               
                 Строка в форматах:
                   Полный формат:
@@ -4500,7 +4501,7 @@ components:
         type: string
         pattern: ^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$
 
-    path_project_1758db71:
+    path_project_4ccd6010:
       name: project
       in: path
       required: true
@@ -4528,7 +4529,7 @@ components:
         type: string
         pattern: ^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$
 
-    path_virtualMachine_fee3aaeb:
+    path_virtualMachine_1082a04f:
       name: virtualMachine
       in: path
       required: true

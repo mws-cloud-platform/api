@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Content Delivery Network (CDN)
   description: Публичная спецификация сервиса Content Delivery Network (CDN)
 
@@ -829,6 +829,9 @@ components:
         gzip:
           type: boolean
           description: Перед доставкой контент будет сжиматься CDN-серверами с помощью алгоритма сжатия Gzip
+        brotli:
+          type: boolean
+          description: Перед доставкой контент будет сжиматься CDN-серверами с помощью алгоритма сжатия Brotli
         slicing:
           type: boolean
           description: Файл будет запрашиваться и храниться в кеше частями по 10МБ
@@ -1610,6 +1613,9 @@ components:
             Перед доставкой контент будет сжиматься CDN-серверами с помощью алгоритма сжатия Gzip
           
             Обязательно для заполнения при создании ресурса
+        brotli:
+          type: boolean
+          description: Перед доставкой контент будет сжиматься CDN-серверами с помощью алгоритма сжатия Brotli
         slicing:
           type: boolean
           description: |-
@@ -2006,6 +2012,7 @@ components:
           description: Список путей к конкретным файлам
           items:
             type: string
+            example: /directory/subdirectory/file.txt
       required:
         - paths
 
@@ -2119,6 +2126,7 @@ components:
           description: Список путей к конкретным файлам
           items:
             type: string
+            example: /directory/subdirectory/file.txt
       required:
         - paths
 

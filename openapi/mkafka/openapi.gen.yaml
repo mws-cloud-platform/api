@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Managed Kafka
   description: Публичная спецификация сервиса Managed Kafka
 
@@ -211,6 +211,59 @@ paths:
           description: No content
         default:
           description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /mkafka/v1/projects/{project}/availableVmTypes:
+    get:
+      tags:
+        - kafkaVmType
+      summary: Получить доступные типы ВМ
+      description: Возвращает список типов виртуальных машин, доступных для кластеров Kafka в указанном проекте
+      operationId: GetKafkaVmTypes
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/query_region"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Список доступных типов ВМ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KafkaVmTypesResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /mkafka/v1/projects/{project}/availableVersions:
+    get:
+      tags:
+        - kafkaVersion
+      summary: Получить доступные версии Kafka
+      description: Возвращает список доступных версий Kafka для указанного проекта. Устаревшие версии помечаются флагом `deprecated`
+      operationId: GetAvailableVersionsForProject
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Список доступных версий Kafka
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KafkaVersionResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
           content:
             application/json:
               schema:
@@ -738,7 +791,7 @@ components:
       properties:
         kind:
           type: string
-          default: mkafka/v1/streaming/kafka
+          default: mkafka/v1/cluster
         metadata:
           type: object
           allOf:
@@ -864,6 +917,7 @@ components:
         maintenanceWindow:
           allOf:
             - $ref: '#/components/schemas/MaintenanceWindowResponse'
+          description: Сервисное окно Maintenance API
           nullable: true
         schemaRegistry:
           allOf:
@@ -1319,6 +1373,9 @@ components:
                 Строка в формате: "rm/regions/{region}"
               
                 Пример: "rm/regions/myRegion"
+            version:
+              type: string
+              description: Версия Kafka
             effectiveKafkaConfig:
               type: object
               description: Конфигурация параметров кластера после валидации и преобразования из пользовательского ввода
@@ -1714,6 +1771,7 @@ components:
         maintenanceWindow:
           allOf:
             - $ref: '#/components/schemas/MaintenanceWindowRequest'
+          description: Сервисное окно Maintenance API
           nullable: true
         schemaRegistry:
           allOf:
@@ -2126,6 +2184,162 @@ components:
           type: boolean
           description: Если включено - запускать автоматическую ребалансировку во время сервисного окна
 
+    KafkaVmTypesResponse:
+      type: object
+      description: Типы ВМ, доступные для кластеров Kafka
+      properties:
+        items:
+          type: array
+          description: Спецификация типов ВМ
+          items:
+            $ref: '#/components/schemas/KafkaVmTypeResponse'
+      required:
+        - items
+
+    KafkaVmTypeResponse:
+      type: object
+      description: Тип ВМ
+      properties:
+        metadata:
+          type: object
+          description: Метаданные типа ВМ
+          allOf:
+            - $ref: '#/components/schemas/TypedResourceMetadataResponse'
+            - type: object
+              properties:
+                id:
+                  type: string
+                  description: |-
+                    Идентификатор типа ВМ
+                  
+                    Строка в формате: "compute/vmTypes/{vmType}"
+                  
+                    Пример: "compute/vmTypes/myVmType"
+              required:
+                - id
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/KafkaVmTypeSpecResponse'
+          description: Спецификация типа ВМ
+        status:
+          $ref: '#/components/schemas/KafkaVmTypeStatusResponse'
+          description: Статус типа ВМ
+      required:
+        - spec
+        - status
+
+    KafkaVmTypeSpecResponse:
+      type: object
+      description: Спецификация типа ВМ
+      properties:
+        platform:
+          type: string
+          description: Платформа типа ВМ
+          example: gpu
+        category:
+          type: string
+          description: Категория типа ВМ
+          example: general
+        group:
+          type: string
+          description: Группа типа ВМ
+          example: high_cpu
+        cpu:
+          allOf:
+            - $ref: '#/components/schemas/KafkaVmTypeCpuSpecResponse'
+          description: Спецификация процессора, который доступен для ВМ указанного типа
+          nullable: true
+        memory:
+          allOf:
+            - $ref: '#/components/schemas/KafkaVmTypeMemorySpecResponse'
+          description: Спецификация RAM, которая доступна для ВМ указанного типа
+          nullable: true
+        instanceTypes:
+          type: array
+          description: Описание типов узлов для ВМ данного типа
+          items:
+            $ref: '#/components/schemas/KafkaVmTypeInstance'
+
+    KafkaVmTypeCpuSpecResponse:
+      type: object
+      description: Спецификация процессора, который доступен для ВМ указанного типа
+      properties:
+        vcpuCount:
+          type: string
+          description: Количество виртуальных ядер
+          format: int32
+          example: "2"
+
+    KafkaVmTypeMemorySpecResponse:
+      type: object
+      description: Спецификация RAM, которая доступна для ВМ указанного типа
+      properties:
+        capacity:
+          type: string
+          description: |-
+            Количество оперативной памяти
+          
+            Размер в байтах. Формат: <число> [единица измерения].
+            Допустимые единицы измерения: `B`, `KB`, `MB`, `GB`, `TB`, `PB`, `EB`, `ZB`, `YB`, `RB`, `QB`. По умолчанию: `B`.
+            Допустимые значения — положительные целые числа и дробные числа с ненулевой целой частью.
+            Значение базовой единицы измерения (в байтах) должно оставаться целым.
+            Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются
+          
+            Примеры:
+              - "1"
+              - "1 B"
+              - "1024 kb"
+              - "1.5 TB"
+          example: 16 GB
+
+    KafkaVmTypeInstance:
+      type: string
+      description: Тип узла кластера Kafka, для которого доступен тип ВМ
+      enum:
+        - "BROKER"
+        - "CONTROLLER"
+
+    KafkaVmTypeStatusResponse:
+      type: object
+      description: Статус типа ВМ
+      properties:
+        zones:
+          type: array
+          description: Зоны, в которых доступен тип ВМ. Пустой список означает, что тип недоступен ни в одной зоне
+          items:
+            $ref: '#/components/schemas/KafkaVmTypeStatusZoneResponse'
+      required:
+        - zones
+
+    KafkaVmTypeStatusZoneResponse:
+      type: object
+      description: Зона доступности типа ВМ
+      properties:
+        name:
+          type: string
+          description: Название зоны
+          example: ru-central1-a
+        region:
+          type: string
+          description: Название региона
+          example: ru-central1
+      required:
+        - name
+
+    KafkaVersionResponse:
+      type: object
+      description: Версия Kafka
+      properties:
+        version:
+          type: string
+          description: Версия Kafka
+        deprecated:
+          type: boolean
+          description: Признак того, что версия устарела и недоступна для создания новых кластеров
+      required:
+        - version
+        - deprecated
+
     KafkaUserPageResponse:
       type: object
       properties:
@@ -2145,7 +2359,7 @@ components:
       properties:
         kind:
           type: string
-          default: mkafka/v1/streaming/kafka/users
+          default: mkafka/v1/user
         metadata:
           type: object
           allOf:
@@ -2278,7 +2492,7 @@ components:
       properties:
         kind:
           type: string
-          default: mkafka/v1/streaming/kafkaTopic
+          default: mkafka/v1/topic
         metadata:
           type: object
           allOf:
@@ -2380,7 +2594,7 @@ components:
       properties:
         kind:
           type: string
-          default: mkafka/v1/streaming/connector
+          default: mkafka/v1/connector
         metadata:
           type: object
           allOf:
@@ -2935,6 +3149,16 @@ components:
       explode: true
       schema:
         type: boolean
+
+    query_region:
+      name: region
+      in: query
+      description: Регион, для которого вернуть доступные типы ВМ.
+      style: form
+      explode: true
+      schema:
+        type: string
+        pattern: ^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$
 
     query_showDeleted:
       name: showDeleted

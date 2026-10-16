@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Virtual Private Cloud (VPC)
   description: Публичная спецификация сервиса Virtual Private Cloud (VPC)
 
@@ -496,6 +496,152 @@ paths:
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_subnet"
         - $ref: "#/components/parameters/query_validateOnly"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: Пустой ответ
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /vpc/v1/projects/{project}/networks/{network}/serviceEndpoints:
+    get:
+      tags:
+        - serviceEndpoint
+      summary: List service endpoints
+      description: |-
+        Операция позволяет получить список ресурсов
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `metadata.id.name`
+          - `metadata.displayName`
+          - `status.ready.state`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `metadata.id.name`
+          - `metadata.displayName`
+          - `metadata.createTime`
+          - `status.ready.state`
+      operationId: ListServiceEndpoints
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListServiceEndpointsResponseResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /vpc/v1/projects/{project}/networks/{network}/serviceEndpoints/{serviceEndpoint}:
+    post:
+      tags:
+        - serviceEndpoint
+      summary: Создать или изменить точку доступа Private Link
+      description: |-
+        Метод создает новый ресурс или обновляет существующий.
+        Поддерживается частичное обновление ресурса
+      
+        Поля, переданные в запросе, объединяются с уже существующими полями по следующим правилам:
+          - текущие значения заменяются на новые, переданные в запросе;
+          - если для поля в запросе передается значение `null`, его текущее значение удаляется. Актуально только для опциональных полей, которые могут иметь значение `null`;
+          - простые коллекции полностью перезаписывают существующие;
+          - сложные коллекции объединяются рекурсивно:
+            - элементы идентифицируются по обязательному уникальному атрибуту `name`;
+            - если элементу соответствует элемент в запросе, он обновляется по тем же правилам, что и весь ресурс;
+            - если элемент присутствует в текущем описании ресурса, но отсутствует в запросе, он удаляется;
+            - если элемент присутствует в запросе, но отсутствует в текущем описании ресурса, он создается;
+            - порядок элементов становится таким же, как в запросе.
+      
+        Тип коллекции указывается в описании соответствующего поля
+      
+        Чтобы предотвратить конфликты при конкурентном обновлении ресурса, в запросе нужно передать поле `metadata.etag`.
+        Значение `ETag` вычисляется и возвращается сервисом при каждом обновлении состояния ресурса.
+        Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
+      operationId: UpsertServiceEndpoint
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_serviceEndpoint"
+        - $ref: "#/components/parameters/query_updateOnly"
+        - $ref: "#/components/parameters/query_createOnly"
+      security:
+        - Authorization: []
+      requestBody:
+        description: Данные для создания или изменения точки доступа Private Link
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceEndpointRequest'
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceEndpointResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 409, 412, 422, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - serviceEndpoint
+      summary: Получить информацию о точке доступа Private Link
+      operationId: GetServiceEndpoint
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_serviceEndpoint"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceEndpointResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - serviceEndpoint
+      summary: Удалить точку доступа Private Link
+      operationId: DeleteServiceEndpoint
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_serviceEndpoint"
       security:
         - Authorization: []
       responses:
@@ -2062,6 +2208,405 @@ components:
               Пример: "192.168.1.1"
           nullable: true
 
+    ListServiceEndpointsResponseResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Список точек доступа Private Link
+          items:
+            $ref: '#/components/schemas/ServiceEndpointResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
+    ServiceEndpointResponse:
+      type: object
+      description: Точка доступа Private Link
+      properties:
+        kind:
+          type: string
+          default: vpc/v1/serviceEndpoint
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
+          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/ServiceEndpointSpecResponse'
+        status:
+          allOf:
+            - $ref: '#/components/schemas/ServiceEndpointStatusResponse'
+          nullable: true
+      required:
+        - spec
+
+    ServiceEndpointSpecResponse:
+      type: object
+      properties:
+        target:
+          allOf:
+            - $ref: '#/components/schemas/ServiceEndpointTargetSpecResponse'
+          description: Группировочный элемент для описания цели точки доступа
+          nullable: true
+        address:
+          allOf:
+            - $ref: '#/components/schemas/ResourceAddressSpecOrRefResponse'
+          description: Адрес точки доступа из сети потребителя, через которого будет выполняться обращение к сервису производителя
+          nullable: true
+
+    ServiceEndpointTargetSpecResponse:
+      type: object
+      properties:
+        objectStorage:
+          allOf:
+            - $ref: '#/components/schemas/CloudEndpointCommonSpecResponse'
+          description: Спецификация доступа к объектному хранилищу
+          nullable: true
+
+    CloudEndpointCommonSpecResponse:
+      type: object
+
+    ResourceAddressSpecOrRefResponse:
+      type: object
+      description: Описывает ссылку на внутренний адрес или спецификацию внутреннего адреса как дополнительный ресурс
+      properties:
+        ref:
+          type: string
+          description: |-
+            Относительная ссылка на статический внутренний адрес
+          
+            Строка в форматах:
+              Полный формат:
+                - "vpc/projects/{project}/networks/{network}/addresses/{address}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/addresses/{address}"
+                - "networks/{network}/addresses/{address}"
+                - "addresses/{address}"
+                - "{address}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "vpc/projects/myProject/networks/myNetwork/addresses/myAddress"
+              - "projects/myProject/networks/myNetwork/addresses/myAddress"
+              - "networks/myNetwork/addresses/myAddress"
+              - "addresses/myAddress"
+              - "myAddress"
+          nullable: true
+        spec:
+          allOf:
+            - $ref: '#/components/schemas/ResourceAddressSpecResponse'
+          description: Спецификация внутреннего адреса
+          nullable: true
+
+    ResourceAddressSpecResponse:
+      type: object
+      description: Описывает спецификацию внутреннего адреса как дополнительный ресурс
+      properties:
+        subnet:
+          type: string
+          description: |-
+            Подсеть сети, к которой принадлежит адрес. В случае внутреннего адреса, он всегда принадлежит к некоторой подсети внутри сети
+          
+            Строка в форматах:
+              Полный формат:
+                - "vpc/projects/{project}/networks/{network}/subnets/{subnet}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/subnets/{subnet}"
+                - "networks/{network}/subnets/{subnet}"
+                - "subnets/{subnet}"
+                - "{subnet}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "vpc/projects/myProject/networks/myNetwork/subnets/mySubnet"
+              - "projects/myProject/networks/myNetwork/subnets/mySubnet"
+              - "networks/myNetwork/subnets/mySubnet"
+              - "subnets/mySubnet"
+              - "mySubnet"
+        ipAddress:
+          type: string
+          description: |-
+            Значение IP адреса
+          
+            IPv4- или IPv6-адрес
+          
+            Примеры:
+              - "192.168.1.1"
+              - "2001:db8:130F::9C0:876A:130B"
+          example: 192.168.1.2
+        dns:
+          type: array
+          description: Спецификация DNS для IP-адреса
+          items:
+            $ref: '#/components/schemas/VpcAddressDnsSpecResponse'
+          nullable: true
+      required:
+        - subnet
+
+    VpcAddressDnsSpecResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          description: DNS-имя виртуальной машины в MWS Cloud Platform
+          example: vm1dns.dev
+        ttl:
+          type: string
+          description: |-
+            Продолжительность хранения DNS записи в кеше
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 60s
+        ptr:
+          type: boolean
+          description: Создать обратную DNS-запись
+      required:
+        - name
+        - ttl
+        - ptr
+
+    ServiceEndpointStatusResponse:
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            endpointAddress:
+              allOf:
+                - $ref: '#/components/schemas/ResourceAddressStatusResponse'
+              description: Адрес эндпоинта из сети потребителя, через которого будет выполняться обращение к сервису производителя
+              nullable: true
+
+    ResourceAddressStatusResponse:
+      type: object
+      description: Описывает статус внутреннего адреса как дополнительный ресурс
+      properties:
+        ref:
+          type: string
+          description: |-
+            Относительная ссылка на статический адрес
+          
+            Строка в форматах:
+              Полный формат:
+                - "vpc/projects/{project}/networks/{network}/addresses/{address}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/addresses/{address}"
+                - "networks/{network}/addresses/{address}"
+                - "addresses/{address}"
+                - "{address}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "vpc/projects/myProject/networks/myNetwork/addresses/myAddress"
+              - "projects/myProject/networks/myNetwork/addresses/myAddress"
+              - "networks/myNetwork/addresses/myAddress"
+              - "addresses/myAddress"
+              - "myAddress"
+        ipAddress:
+          type: string
+          description: |-
+            Значение IP адреса
+          
+            IPv4- или IPv6-адрес
+          
+            Примеры:
+              - "192.168.1.1"
+              - "2001:db8:130F::9C0:876A:130B"
+          example: 192.168.1.2
+      required:
+        - ref
+        - ipAddress
+
+    ServiceEndpointRequest:
+      type: object
+      description: Точка доступа Private Link
+      properties:
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataRequest'
+          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/ServiceEndpointSpecRequest'
+          description: Обязательно для заполнения при создании ресурса
+
+    ServiceEndpointSpecRequest:
+      type: object
+      properties:
+        target:
+          allOf:
+            - $ref: '#/components/schemas/ServiceEndpointTargetSpecRequest'
+          description: Группировочный элемент для описания цели точки доступа
+          nullable: true
+        address:
+          allOf:
+            - $ref: '#/components/schemas/ResourceAddressSpecOrRefRequest'
+          description: Адрес точки доступа из сети потребителя, через которого будет выполняться обращение к сервису производителя
+          nullable: true
+
+    ServiceEndpointTargetSpecRequest:
+      type: object
+      properties:
+        objectStorage:
+          allOf:
+            - $ref: '#/components/schemas/CloudEndpointCommonSpecRequest'
+          description: Спецификация доступа к объектному хранилищу
+          nullable: true
+
+    CloudEndpointCommonSpecRequest:
+      type: object
+
+    ResourceAddressSpecOrRefRequest:
+      type: object
+      description: Описывает ссылку на внутренний адрес или спецификацию внутреннего адреса как дополнительный ресурс
+      properties:
+        ref:
+          type: string
+          description: |-
+            Относительная ссылка на статический внутренний адрес
+          
+            Строка в форматах:
+              Полный формат:
+                - "vpc/projects/{project}/networks/{network}/addresses/{address}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/addresses/{address}"
+                - "networks/{network}/addresses/{address}"
+                - "addresses/{address}"
+                - "{address}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "vpc/projects/myProject/networks/myNetwork/addresses/myAddress"
+              - "projects/myProject/networks/myNetwork/addresses/myAddress"
+              - "networks/myNetwork/addresses/myAddress"
+              - "addresses/myAddress"
+              - "myAddress"
+          nullable: true
+        spec:
+          allOf:
+            - $ref: '#/components/schemas/ResourceAddressSpecRequest'
+          description: Спецификация внутреннего адреса
+          nullable: true
+
+    ResourceAddressSpecRequest:
+      type: object
+      description: Описывает спецификацию внутреннего адреса как дополнительный ресурс
+      properties:
+        subnet:
+          type: string
+          description: |-
+            Подсеть сети, к которой принадлежит адрес. В случае внутреннего адреса, он всегда принадлежит к некоторой подсети внутри сети
+          
+            Строка в форматах:
+              Полный формат:
+                - "vpc/projects/{project}/networks/{network}/subnets/{subnet}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/subnets/{subnet}"
+                - "networks/{network}/subnets/{subnet}"
+                - "subnets/{subnet}"
+                - "{subnet}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "vpc/projects/myProject/networks/myNetwork/subnets/mySubnet"
+              - "projects/myProject/networks/myNetwork/subnets/mySubnet"
+              - "networks/myNetwork/subnets/mySubnet"
+              - "subnets/mySubnet"
+              - "mySubnet"
+        ipAddress:
+          type: string
+          description: |-
+            Значение IP адреса
+          
+            IPv4- или IPv6-адрес
+          
+            Примеры:
+              - "192.168.1.1"
+              - "2001:db8:130F::9C0:876A:130B"
+          example: 192.168.1.2
+        dns:
+          type: array
+          description: |-
+            Спецификация DNS для IP-адреса
+          
+            Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
+          items:
+            $ref: '#/components/schemas/VpcAddressDnsSpecRequest'
+          nullable: true
+
+    VpcAddressDnsSpecRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: |-
+            DNS-имя виртуальной машины в MWS Cloud Platform
+          
+            Обязательно для заполнения при создании ресурса
+          example: vm1dns.dev
+        ttl:
+          type: string
+          description: |-
+            Продолжительность хранения DNS записи в кеше
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 60s
+        ptr:
+          type: boolean
+          description: |-
+            Создать обратную DNS-запись
+          
+            Обязательно для заполнения при создании ресурса
+
     ListRoutesResponseResponse:
       type: object
       properties:
@@ -2126,6 +2671,7 @@ components:
                   Примеры:
                     - "192.168.1.0/24"
                     - "2001:db8::/64"
+                example: 10.0.0.0/16
           required:
             - cidrs
       required:
@@ -2237,48 +2783,6 @@ components:
           description: Адрес
           nullable: true
 
-    ResourceAddressStatusResponse:
-      type: object
-      description: Описывает статус внутреннего адреса как дополнительный ресурс
-      properties:
-        ref:
-          type: string
-          description: |-
-            Относительная ссылка на статический адрес
-          
-            Строка в форматах:
-              Полный формат:
-                - "vpc/projects/{project}/networks/{network}/addresses/{address}"
-              Сокращенные форматы:
-                - "projects/{project}/networks/{network}/addresses/{address}"
-                - "networks/{network}/addresses/{address}"
-                - "addresses/{address}"
-                - "{address}"
-          
-            Полный формат всегда корректен.
-            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
-          
-            Примеры:
-              - "vpc/projects/myProject/networks/myNetwork/addresses/myAddress"
-              - "projects/myProject/networks/myNetwork/addresses/myAddress"
-              - "networks/myNetwork/addresses/myAddress"
-              - "addresses/myAddress"
-              - "myAddress"
-        ipAddress:
-          type: string
-          description: |-
-            Значение IP адреса
-          
-            IPv4- или IPv6-адрес
-          
-            Примеры:
-              - "192.168.1.1"
-              - "2001:db8:130F::9C0:876A:130B"
-          example: 192.168.1.2
-      required:
-        - ref
-        - ipAddress
-
     RouteStatusDestinationResponse:
       type: object
       properties:
@@ -2346,6 +2850,7 @@ components:
                   Примеры:
                     - "192.168.1.0/24"
                     - "2001:db8::/64"
+                example: 10.0.0.0/16
 
     RouteNextHopRequest:
       type: object
@@ -2466,125 +2971,6 @@ components:
           description: Спецификация внутреннего адреса, для которого будет осуществляться трансляция
       required:
         - address
-
-    ResourceAddressSpecOrRefResponse:
-      type: object
-      description: Описывает ссылку на внутренний адрес или спецификацию внутреннего адреса как дополнительный ресурс
-      properties:
-        ref:
-          type: string
-          description: |-
-            Относительная ссылка на статический внутренний адрес
-          
-            Строка в форматах:
-              Полный формат:
-                - "vpc/projects/{project}/networks/{network}/addresses/{address}"
-              Сокращенные форматы:
-                - "projects/{project}/networks/{network}/addresses/{address}"
-                - "networks/{network}/addresses/{address}"
-                - "addresses/{address}"
-                - "{address}"
-          
-            Полный формат всегда корректен.
-            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
-          
-            Примеры:
-              - "vpc/projects/myProject/networks/myNetwork/addresses/myAddress"
-              - "projects/myProject/networks/myNetwork/addresses/myAddress"
-              - "networks/myNetwork/addresses/myAddress"
-              - "addresses/myAddress"
-              - "myAddress"
-          nullable: true
-        spec:
-          allOf:
-            - $ref: '#/components/schemas/ResourceAddressSpecResponse'
-          description: Спецификация внутреннего адреса
-          nullable: true
-
-    ResourceAddressSpecResponse:
-      type: object
-      description: Описывает спецификацию внутреннего адреса как дополнительный ресурс
-      properties:
-        subnet:
-          type: string
-          description: |-
-            Подсеть сети, к которой принадлежит адрес. В случае внутреннего адреса, он всегда принадлежит к некоторой подсети внутри сети
-          
-            Строка в форматах:
-              Полный формат:
-                - "vpc/projects/{project}/networks/{network}/subnets/{subnet}"
-              Сокращенные форматы:
-                - "projects/{project}/networks/{network}/subnets/{subnet}"
-                - "networks/{network}/subnets/{subnet}"
-                - "subnets/{subnet}"
-                - "{subnet}"
-          
-            Полный формат всегда корректен.
-            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
-          
-            Примеры:
-              - "vpc/projects/myProject/networks/myNetwork/subnets/mySubnet"
-              - "projects/myProject/networks/myNetwork/subnets/mySubnet"
-              - "networks/myNetwork/subnets/mySubnet"
-              - "subnets/mySubnet"
-              - "mySubnet"
-        ipAddress:
-          type: string
-          description: |-
-            Значение IP адреса
-          
-            IPv4- или IPv6-адрес
-          
-            Примеры:
-              - "192.168.1.1"
-              - "2001:db8:130F::9C0:876A:130B"
-          example: 192.168.1.2
-        dns:
-          type: array
-          description: Спецификация DNS для IP-адреса
-          items:
-            $ref: '#/components/schemas/VpcAddressDnsSpecResponse'
-          nullable: true
-      required:
-        - subnet
-
-    VpcAddressDnsSpecResponse:
-      type: object
-      properties:
-        name:
-          type: string
-          description: DNS-имя виртуальной машины в MWS Cloud Platform
-          example: vm1dns.dev
-        ttl:
-          type: string
-          description: |-
-            Продолжительность хранения DNS записи в кеше
-          
-            Поддерживаются следующие форматы:
-              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
-              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
-                Величины должны следовать по убыванию единиц измерения
-              - Число в секундах
-          
-            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
-            Регистр и пробелы игнорируются
-          
-            Примеры:
-              - "PT1S"
-              - "-PT4.2S"
-              - "P1DT2H3M4S"
-              - "42s"
-              - "1h10m42s"
-              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
-              - "42"
-          example: 60s
-        ptr:
-          type: boolean
-          description: Создать обратную DNS-запись
-      required:
-        - name
-        - ttl
-        - ptr
 
     OneToOneNatSpecExternalResponse:
       type: object
@@ -2787,132 +3173,6 @@ components:
           $ref: '#/components/schemas/ResourceAddressSpecOrRefRequest'
           description: |-
             Спецификация внутреннего адреса, для которого будет осуществляться трансляция
-          
-            Обязательно для заполнения при создании ресурса
-
-    ResourceAddressSpecOrRefRequest:
-      type: object
-      description: Описывает ссылку на внутренний адрес или спецификацию внутреннего адреса как дополнительный ресурс
-      properties:
-        ref:
-          type: string
-          description: |-
-            Относительная ссылка на статический внутренний адрес
-          
-            Строка в форматах:
-              Полный формат:
-                - "vpc/projects/{project}/networks/{network}/addresses/{address}"
-              Сокращенные форматы:
-                - "projects/{project}/networks/{network}/addresses/{address}"
-                - "networks/{network}/addresses/{address}"
-                - "addresses/{address}"
-                - "{address}"
-          
-            Полный формат всегда корректен.
-            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
-          
-            Примеры:
-              - "vpc/projects/myProject/networks/myNetwork/addresses/myAddress"
-              - "projects/myProject/networks/myNetwork/addresses/myAddress"
-              - "networks/myNetwork/addresses/myAddress"
-              - "addresses/myAddress"
-              - "myAddress"
-          nullable: true
-        spec:
-          allOf:
-            - $ref: '#/components/schemas/ResourceAddressSpecRequest'
-          description: Спецификация внутреннего адреса
-          nullable: true
-
-    ResourceAddressSpecRequest:
-      type: object
-      description: Описывает спецификацию внутреннего адреса как дополнительный ресурс
-      properties:
-        subnet:
-          type: string
-          description: |-
-            Подсеть сети, к которой принадлежит адрес. В случае внутреннего адреса, он всегда принадлежит к некоторой подсети внутри сети
-          
-            Строка в форматах:
-              Полный формат:
-                - "vpc/projects/{project}/networks/{network}/subnets/{subnet}"
-              Сокращенные форматы:
-                - "projects/{project}/networks/{network}/subnets/{subnet}"
-                - "networks/{network}/subnets/{subnet}"
-                - "subnets/{subnet}"
-                - "{subnet}"
-          
-            Полный формат всегда корректен.
-            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
-          
-            Обязательно для заполнения при создании ресурса
-          
-            Примеры:
-              - "vpc/projects/myProject/networks/myNetwork/subnets/mySubnet"
-              - "projects/myProject/networks/myNetwork/subnets/mySubnet"
-              - "networks/myNetwork/subnets/mySubnet"
-              - "subnets/mySubnet"
-              - "mySubnet"
-        ipAddress:
-          type: string
-          description: |-
-            Значение IP адреса
-          
-            IPv4- или IPv6-адрес
-          
-            Примеры:
-              - "192.168.1.1"
-              - "2001:db8:130F::9C0:876A:130B"
-          example: 192.168.1.2
-        dns:
-          type: array
-          description: |-
-            Спецификация DNS для IP-адреса
-          
-            Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
-          items:
-            $ref: '#/components/schemas/VpcAddressDnsSpecRequest'
-          nullable: true
-
-    VpcAddressDnsSpecRequest:
-      type: object
-      properties:
-        name:
-          type: string
-          description: |-
-            DNS-имя виртуальной машины в MWS Cloud Platform
-          
-            Обязательно для заполнения при создании ресурса
-          example: vm1dns.dev
-        ttl:
-          type: string
-          description: |-
-            Продолжительность хранения DNS записи в кеше
-          
-            Поддерживаются следующие форматы:
-              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
-              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
-                Величины должны следовать по убыванию единиц измерения
-              - Число в секундах
-          
-            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
-            Регистр и пробелы игнорируются
-          
-            Обязательно для заполнения при создании ресурса
-          
-            Примеры:
-              - "PT1S"
-              - "-PT4.2S"
-              - "P1DT2H3M4S"
-              - "42s"
-              - "1h10m42s"
-              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
-              - "42"
-          example: 60s
-        ptr:
-          type: boolean
-          description: |-
-            Создать обратную DNS-запись
           
             Обязательно для заполнения при создании ресурса
 
@@ -4175,6 +4435,16 @@ components:
       in: path
       required: true
       description: Имя маршрута
+      style: simple
+      schema:
+        type: string
+        pattern: ^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$
+
+    path_serviceEndpoint:
+      name: serviceEndpoint
+      in: path
+      required: true
+      description: Имя точки доступа Private Link
       style: simple
       schema:
         type: string

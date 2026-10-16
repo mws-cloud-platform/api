@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Secret Manager
   description: Публичная спецификация сервиса Secret Manager
 
@@ -122,7 +122,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
       security:
         - Authorization: []
       requestBody:
@@ -157,7 +157,7 @@ paths:
       operationId: GetSecret
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
       security:
         - Authorization: []
       responses:
@@ -184,7 +184,7 @@ paths:
         - $ref: "#/components/parameters/query_cascade"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
       security:
         - Authorization: []
       responses:
@@ -205,7 +205,7 @@ paths:
       operationId: AddSecretVersion
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
       security:
         - Authorization: []
       requestBody:
@@ -255,7 +255,7 @@ paths:
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
       security:
         - Authorization: []
       responses:
@@ -280,7 +280,7 @@ paths:
       operationId: GetData
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
         - $ref: "#/components/parameters/path_version"
       security:
         - Authorization: []
@@ -332,7 +332,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
         - $ref: "#/components/parameters/path_version"
       security:
         - Authorization: []
@@ -362,7 +362,7 @@ paths:
       operationId: GetSecretVersion
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
         - $ref: "#/components/parameters/path_version"
       security:
         - Authorization: []
@@ -389,7 +389,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
         - $ref: "#/components/parameters/path_version"
       security:
         - Authorization: []
@@ -431,7 +431,7 @@ paths:
       operationId: ListRoleBindings
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_filter"
@@ -480,7 +480,7 @@ paths:
       operationId: UpsertRoleBinding
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
         - $ref: "#/components/parameters/path_roleBinding"
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/query_createOnly"
@@ -519,7 +519,7 @@ paths:
       operationId: GetRoleBinding
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
         - Authorization: []
@@ -543,7 +543,7 @@ paths:
       operationId: DeleteRoleBinding
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_10462e60"
+        - $ref: "#/components/parameters/path_name_a01851f2"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
         - Authorization: []
@@ -941,6 +941,7 @@ components:
 
     SecretVersionResponse:
       type: object
+      description: Версия секрета, содержащая одну или несколько пар «ключ-значение»
       properties:
         kind:
           type: string
@@ -992,6 +993,7 @@ components:
 
     SecretVersionRequest:
       type: object
+      description: Версия секрета, содержащая одну или несколько пар «ключ-значение»
       properties:
         metadata:
           allOf:
@@ -1263,8 +1265,35 @@ components:
         - value
 
     CommonRoleBindingStatusResponse:
+      type: object
       description: Текущее состояние привязки роли, вычисляемое системой
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            roleBinding:
+              allOf:
+                - $ref: '#/components/schemas/CommonRoleBindingStatusSpecResponse'
+              description: Состояние обработки привязки роли системой
+              nullable: true
+            active:
+              allOf:
+                - $ref: '#/components/schemas/CommonRoleBindingActiveStatusResponse'
+              description: Состояние активности привязки роли
+              nullable: true
+
+    CommonRoleBindingStatusSpecResponse:
+      description: Состояние обработки привязки роли системой
       $ref: '#/components/schemas/ResourceStatusResponse'
+
+    CommonRoleBindingActiveStatusResponse:
+      type: object
+      description: Состояние активности привязки роли
+      properties:
+        roleBindingState:
+          type: boolean
+          description: Привязка роли активна/не активна
+          default: true
 
     SecretRoleBindingRequest:
       type: object
@@ -1645,7 +1674,7 @@ components:
       schema:
         type: string
 
-    path_name_10462e60:
+    path_name_a01851f2:
       name: name
       in: path
       required: true

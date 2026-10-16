@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Managed PostgreSQL
   description: Публичная спецификация сервиса Managed PostgreSQL
 
@@ -211,7 +211,7 @@ paths:
       tags:
         - postgresCluster
       summary: Get Postgres cluster
-      description: Returns info about the specified cluster
+      description: Возвращает информацию об указанном кластере
       operationId: GetPostgresCluster
       parameters:
         - $ref: "#/components/parameters/path_project"
@@ -385,7 +385,7 @@ paths:
       tags:
         - postgresClusterUser
       summary: Get Postgres cluster user
-      description: Returns info about the specified cluster user
+      description: Возвращает информацию об указанном пользователе кластера
       operationId: GetPostgresClusterUser
       parameters:
         - $ref: "#/components/parameters/path_project"
@@ -416,6 +416,152 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_user"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: No content
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /mpostgres/v1/projects/{project}/clusters/{cluster}/roleBindings:
+    get:
+      tags:
+        - postgresRoleBinding
+      summary: List postgres roleBindings
+      description: |-
+        Операция позволяет получить список ресурсов
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `spec.userId.id.user`
+          - `spec.databaseId.id.database`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `spec.userId.id.user`
+          - `spec.databaseId.id.database`
+          - `status.ready.state`
+      operationId: ListPostgresRoleBindings
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+        - $ref: "#/components/parameters/query_showDeleted"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostgresRoleBindingPageResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /mpostgres/v1/projects/{project}/clusters/{cluster}/roleBindings/{roleBinding}:
+    post:
+      tags:
+        - postgresRoleBinding
+      summary: Upsert Postgres roleBinding
+      description: |-
+        Метод создает новый ресурс или обновляет существующий.
+        Поддерживается частичное обновление ресурса
+      
+        Поля, переданные в запросе, объединяются с уже существующими полями по следующим правилам:
+          - текущие значения заменяются на новые, переданные в запросе;
+          - если для поля в запросе передается значение `null`, его текущее значение удаляется. Актуально только для опциональных полей, которые могут иметь значение `null`;
+          - простые коллекции полностью перезаписывают существующие;
+          - сложные коллекции объединяются рекурсивно:
+            - элементы идентифицируются по обязательному уникальному атрибуту `name`;
+            - если элементу соответствует элемент в запросе, он обновляется по тем же правилам, что и весь ресурс;
+            - если элемент присутствует в текущем описании ресурса, но отсутствует в запросе, он удаляется;
+            - если элемент присутствует в запросе, но отсутствует в текущем описании ресурса, он создается;
+            - порядок элементов становится таким же, как в запросе.
+      
+        Тип коллекции указывается в описании соответствующего поля
+      
+        Чтобы предотвратить конфликты при конкурентном обновлении ресурса, в запросе нужно передать поле `metadata.etag`.
+        Значение `ETag` вычисляется и возвращается сервисом при каждом обновлении состояния ресурса.
+        Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
+      operationId: UpsertPostgresRoleBinding
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/path_roleBinding"
+        - $ref: "#/components/parameters/query_updateOnly"
+        - $ref: "#/components/parameters/query_createOnly"
+      security:
+        - Authorization: []
+      requestBody:
+        description: Upsert Postgres roleBinding
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostgresRoleBindingRequest'
+      responses:
+        "200":
+          description: Postgres roleBinding has been upserted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostgresRoleBindingResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 412, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - postgresRoleBinding
+      summary: Get Postgres roleBinding
+      description: Возвращает информацию об указанной привязке роли
+      operationId: GetPostgresRoleBinding
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/path_roleBinding"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostgresRoleBindingResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - postgresRoleBinding
+      summary: Delete Postgres roleBinding
+      operationId: DeletePostgresRoleBinding
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/path_roleBinding"
       security:
         - Authorization: []
       responses:
@@ -532,7 +678,7 @@ paths:
       tags:
         - postgresClusterDatabase
       summary: Get Postgres cluster database
-      description: Returns info about the specified cluster database
+      description: Возвращает информацию об указанной базе данных кластера
       operationId: GetPostgresClusterDatabase
       parameters:
         - $ref: "#/components/parameters/path_project"
@@ -689,7 +835,7 @@ paths:
       tags:
         - postgresBackup
       summary: Get Postgres backup
-      description: Returns info about the specified backup
+      description: Возвращает информацию об указанной резервной копии
       operationId: GetPostgresBackup
       parameters:
         - $ref: "#/components/parameters/path_project"
@@ -2351,6 +2497,214 @@ components:
           description: Дата отзыва дополнительной роли
           format: date-time
 
+    PostgresRoleBindingPageResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostgresRoleBindingResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
+    PostgresRoleBindingResponse:
+      type: object
+      description: Привязка роли, определяющей права доступа пользователя к базе данных
+      properties:
+        kind:
+          type: string
+          default: mpostgres/v1/roleBindings
+        metadata:
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/TypedResourceMetadataResponse'
+            - type: object
+              properties:
+                id:
+                  type: string
+                  description: |-
+                    Ссылка на типизированный референс
+                  
+                    Строка в формате: "mpostgres/projects/{project}/clusters/{cluster}/roleBindings/{roleBinding}"
+                  
+                    Пример: "mpostgres/projects/myProject/clusters/myCluster/roleBindings/myRoleBinding"
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/PostgresRoleBindingSpecResponse'
+        status:
+          allOf:
+            - $ref: '#/components/schemas/PostgresRoleBindingStatusResponse'
+          nullable: true
+      required:
+        - spec
+
+    PostgresRoleBindingSpecResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+          description: |-
+            Идентификатор пользователя, которому назначается роль
+          
+            Строка в форматах:
+              Полный формат:
+                - "mpostgres/projects/{project}/clusters/{cluster}/users/{user}"
+              Сокращенные форматы:
+                - "projects/{project}/clusters/{cluster}/users/{user}"
+                - "clusters/{cluster}/users/{user}"
+                - "users/{user}"
+                - "{user}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          
+            Примеры:
+              - "mpostgres/projects/myProject/clusters/myCluster/users/myUser"
+              - "projects/myProject/clusters/myCluster/users/myUser"
+              - "clusters/myCluster/users/myUser"
+              - "users/myUser"
+              - "myUser"
+        databaseId:
+          type: string
+          description: |-
+            Идентификатор базы данных, в которой пользователю назначена роль; `null` — если роль глобальная
+          
+            Строка в форматах:
+              Полный формат:
+                - "mpostgres/projects/{project}/clusters/{cluster}/databases/{database}"
+              Сокращенные форматы:
+                - "projects/{project}/clusters/{cluster}/databases/{database}"
+                - "clusters/{cluster}/databases/{database}"
+                - "databases/{database}"
+                - "{database}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          
+            Примеры:
+              - "mpostgres/projects/myProject/clusters/myCluster/databases/myDatabase"
+              - "projects/myProject/clusters/myCluster/databases/myDatabase"
+              - "clusters/myCluster/databases/myDatabase"
+              - "databases/myDatabase"
+              - "myDatabase"
+          nullable: true
+        role:
+          $ref: '#/components/schemas/PostgresRoleBindingRole'
+          description: |-
+            Пользовательские роли:
+            - `READER`: Роль, позволяющая пользователю производить операции чтения в базе данных кластера.
+            - `WRITER`: Роль, позволяющая пользователю производить операции чтения и записи в базе данных кластера.
+            - `OWNER`: Роль владельца базы данных. Позволяет пользователю производить операции создания и удаления объектов, записи и чтения в базе данных.
+            - `MIGRATOR`: Роль, позволяющая пользователю контролировать параметры репликации в базах данных кластера, в которых он является владельцем
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+        expiresAt:
+          type: string
+          description: Дата и время отзыва привязки роли
+          format: date-time
+      required:
+        - userId
+        - role
+
+    PostgresRoleBindingStatusResponse:
+      $ref: '#/components/schemas/ResourceStatusResponse'
+
+    PostgresRoleBindingRequest:
+      type: object
+      description: Привязка роли, определяющей права доступа пользователя к базе данных
+      properties:
+        metadata:
+          $ref: '#/components/schemas/TypedResourceMetadataRequest'
+        spec:
+          $ref: '#/components/schemas/PostgresRoleBindingSpecRequest'
+          description: Обязательно для заполнения при создании ресурса
+
+    PostgresRoleBindingSpecRequest:
+      type: object
+      properties:
+        userId:
+          type: string
+          description: |-
+            Идентификатор пользователя, которому назначается роль
+          
+            Строка в форматах:
+              Полный формат:
+                - "mpostgres/projects/{project}/clusters/{cluster}/users/{user}"
+              Сокращенные форматы:
+                - "projects/{project}/clusters/{cluster}/users/{user}"
+                - "clusters/{cluster}/users/{user}"
+                - "users/{user}"
+                - "{user}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          
+            Примеры:
+              - "mpostgres/projects/myProject/clusters/myCluster/users/myUser"
+              - "projects/myProject/clusters/myCluster/users/myUser"
+              - "clusters/myCluster/users/myUser"
+              - "users/myUser"
+              - "myUser"
+        databaseId:
+          type: string
+          description: |-
+            Идентификатор базы данных, в которой пользователю назначена роль; `null` — если роль глобальная
+          
+            Строка в форматах:
+              Полный формат:
+                - "mpostgres/projects/{project}/clusters/{cluster}/databases/{database}"
+              Сокращенные форматы:
+                - "projects/{project}/clusters/{cluster}/databases/{database}"
+                - "clusters/{cluster}/databases/{database}"
+                - "databases/{database}"
+                - "{database}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          
+            Примеры:
+              - "mpostgres/projects/myProject/clusters/myCluster/databases/myDatabase"
+              - "projects/myProject/clusters/myCluster/databases/myDatabase"
+              - "clusters/myCluster/databases/myDatabase"
+              - "databases/myDatabase"
+              - "myDatabase"
+          nullable: true
+        role:
+          $ref: '#/components/schemas/PostgresRoleBindingRole'
+          description: |-
+            Пользовательские роли:
+            - `READER`: Роль, позволяющая пользователю производить операции чтения в базе данных кластера.
+            - `WRITER`: Роль, позволяющая пользователю производить операции чтения и записи в базе данных кластера.
+            - `OWNER`: Роль владельца базы данных. Позволяет пользователю производить операции создания и удаления объектов, записи и чтения в базе данных.
+            - `MIGRATOR`: Роль, позволяющая пользователю контролировать параметры репликации в базах данных кластера, в которых он является владельцем
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+        expiresAt:
+          type: string
+          description: Дата и время отзыва привязки роли
+          format: date-time
+
     PostgresClusterDatabasePageResponse:
       type: object
       properties:
@@ -2828,7 +3182,7 @@ components:
       name: backup
       in: path
       required: true
-      description: Backup базы данных.
+      description: Резервная копия базы данных.
       style: simple
       schema:
         type: string
@@ -2861,6 +3215,16 @@ components:
       style: simple
       schema:
         type: string
+
+    path_roleBinding:
+      name: roleBinding
+      in: path
+      required: true
+      description: Идентификатор привязки роли, определяющей права доступа пользователя к базе данных.
+      style: simple
+      schema:
+        type: string
+        pattern: ^[a-zA-Z0-9_][a-zA-Z0-9_$-]*$
 
     path_user:
       name: user

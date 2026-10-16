@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Key Management Service (KMS)
   description: Публичная спецификация сервиса Key Management Service (KMS)
 
@@ -1669,8 +1669,35 @@ components:
         - value
 
     CommonRoleBindingStatusResponse:
+      type: object
       description: Текущее состояние привязки роли, вычисляемое системой
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            roleBinding:
+              allOf:
+                - $ref: '#/components/schemas/CommonRoleBindingStatusSpecResponse'
+              description: Состояние обработки привязки роли системой
+              nullable: true
+            active:
+              allOf:
+                - $ref: '#/components/schemas/CommonRoleBindingActiveStatusResponse'
+              description: Состояние активности привязки роли
+              nullable: true
+
+    CommonRoleBindingStatusSpecResponse:
+      description: Состояние обработки привязки роли системой
       $ref: '#/components/schemas/ResourceStatusResponse'
+
+    CommonRoleBindingActiveStatusResponse:
+      type: object
+      description: Состояние активности привязки роли
+      properties:
+        roleBindingState:
+          type: boolean
+          description: Привязка роли активна/не активна
+          default: true
 
     CryptoKeyRoleBindingRequest:
       type: object

@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Managed Kubernetes
   description: Публичная спецификация сервиса Managed Kubernetes
 
@@ -46,6 +46,8 @@ paths:
       operationId: ListMk8sReleaseChannels
       parameters:
         - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
       security:
         - Authorization: []
       responses:
@@ -54,14 +56,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/ReleaseChannelResponse'
-                required:
-                  - items
+                $ref: '#/components/schemas/ReleaseChannelListResponse'
         default:
           description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
           content:
@@ -222,6 +217,8 @@ paths:
         - $ref: "#/components/parameters/query_subject"
         - $ref: "#/components/parameters/query_clusterName"
         - $ref: "#/components/parameters/query_nodeGroupName"
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
       security:
         - Authorization: []
       responses:
@@ -230,14 +227,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  items:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/VersionResponse'
-                required:
-                  - items
+                $ref: '#/components/schemas/VersionListResponse'
         default:
           description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
           content:
@@ -406,6 +396,21 @@ components:
         - clusterCount
         - updatedAt
 
+    ReleaseChannelListResponse:
+      type: object
+      description: Релизные каналы
+      properties:
+        items:
+          type: array
+          description: Список релизных каналов
+          items:
+            $ref: '#/components/schemas/ReleaseChannelResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
     ReleaseChannelResponse:
       type: object
       properties:
@@ -414,6 +419,7 @@ components:
           description: Имя релизного канала. По умолчанию — stable
         description:
           type: string
+          description: Описание релизного канала
           nullable: true
         enabled:
           type: boolean
@@ -421,6 +427,10 @@ components:
       required:
         - name
         - enabled
+
+    NextPageToken:
+      type: string
+      description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
 
     ClusterListResponse:
       type: object
@@ -1128,10 +1138,6 @@ components:
           type: boolean
           description: Показывает, работает ли в кластере KSP
 
-    NextPageToken:
-      type: string
-      description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
-
     ClusterRequest:
       type: object
       description: |-
@@ -1518,19 +1524,37 @@ components:
           description: Определяет, работает ли в кластере KSP. Если значение равно false, сканирование кластера выключено
           default: true
 
+    VersionListResponse:
+      type: object
+      description: Версии Kubernetes
+      properties:
+        items:
+          type: array
+          description: Список версий Kubernetes
+          items:
+            $ref: '#/components/schemas/VersionResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
     VersionResponse:
       type: object
       description: Описание версии
       properties:
         name:
           type: string
+          description: Название версии
           example: v1.22.3-mws.1
         description:
           type: string
+          description: Описание версии
           example: kubernetes v1.22.3 - сборка 1
           nullable: true
         default:
           type: boolean
+          description: Флаг, указывающий на то, является ли данная версия версией по умолчанию
       required:
         - name
         - default
@@ -1613,6 +1637,11 @@ components:
                   - "mySubnet"
           required:
             - ref
+        network:
+          allOf:
+            - $ref: '#/components/schemas/NodeGroupSpecNetworkResponse'
+          description: Настройки сети группы узлов
+          nullable: true
         vmType:
           type: object
           description: Тип ВМ
@@ -1660,6 +1689,10 @@ components:
           description: Количество операций ввода-вывода в секунду (IOPS) для хранилища образов и контейнеров
           format: int64
           default: 1000
+        maxPods:
+          type: integer
+          description: Максимальное число подов, которые могут быть запущены на каждом узле группы
+          default: 110
         localDisks:
           type: array
           description: Параметры локальных дисков для каждого узла в группе узлов
@@ -1749,6 +1782,24 @@ components:
         - versionControl
         - rolloutStrategy
         - serviceAccount
+
+    NodeGroupSpecNetworkResponse:
+      type: object
+      description: Настройки сети группы узлов
+      properties:
+        primaryInterface:
+          type: object
+          description: Основной сетевой интерфейс группы узлов
+          properties:
+            externalIpv4:
+              type: object
+              description: Настройка внешнего IPv4-адреса
+              properties:
+                enabled:
+                  type: boolean
+                  description: Признак включения внешнего IPv4-адреса
+              nullable: true
+          nullable: true
 
     LocalDiskSpecResponse:
       type: object
@@ -1843,6 +1894,11 @@ components:
         - $ref: '#/components/schemas/ResourceStatusResponse'
         - type: object
           properties:
+            network:
+              allOf:
+                - $ref: '#/components/schemas/NodeGroupStatusNetworkResponse'
+              description: Сетевые настройки группы узлов
+              nullable: true
             vmType:
               type: object
               properties:
@@ -1910,6 +1966,9 @@ components:
               description: Количество операций ввода-вывода в секунду (IOPS) для хранилища образов и контейнеров
               format: int64
               nullable: true
+            maxPods:
+              type: integer
+              description: Максимальное количество Pod, которые можно запланировать на каждом узле группы
             localDisks:
               type: array
               description: Параметры локальных дисков для каждого узла в группе узлов
@@ -2019,6 +2078,24 @@ components:
                   nullable: true
               nullable: true
 
+    NodeGroupStatusNetworkResponse:
+      type: object
+      description: Сетевые настройки группы узлов
+      properties:
+        primaryInterface:
+          type: object
+          description: Основной сетевой интерфейс группы узлов
+          properties:
+            externalIpv4:
+              type: object
+              description: Состояние внешнего IPv4-адреса
+              properties:
+                enabled:
+                  type: boolean
+                  description: Состояние внешнего IPv4-адреса
+              nullable: true
+          nullable: true
+
     LocalDiskStatusResponse:
       type: object
       description: Статус локального диска. Все поля read-only
@@ -2122,6 +2199,11 @@ components:
                   - "networks/myNetwork/subnets/mySubnet"
                   - "subnets/mySubnet"
                   - "mySubnet"
+        network:
+          allOf:
+            - $ref: '#/components/schemas/NodeGroupSpecNetworkRequest'
+          description: Настройки сети группы узлов
+          nullable: true
         vmType:
           type: object
           description: |-
@@ -2172,6 +2254,10 @@ components:
           description: Количество операций ввода-вывода в секунду (IOPS) для хранилища образов и контейнеров
           format: int64
           default: 1000
+        maxPods:
+          type: integer
+          description: Максимальное число подов, которые могут быть запущены на каждом узле группы
+          default: 110
         localDisks:
           type: array
           description: |-
@@ -2270,6 +2356,24 @@ components:
                   - "projects/myProject/serviceAccounts/myServiceAccount"
                   - "serviceAccounts/myServiceAccount"
                   - "myServiceAccount"
+
+    NodeGroupSpecNetworkRequest:
+      type: object
+      description: Настройки сети группы узлов
+      properties:
+        primaryInterface:
+          type: object
+          description: Основной сетевой интерфейс группы узлов
+          properties:
+            externalIpv4:
+              type: object
+              description: Настройка внешнего IPv4-адреса
+              properties:
+                enabled:
+                  type: boolean
+                  description: Признак включения внешнего IPv4-адреса
+              nullable: true
+          nullable: true
 
     LocalDiskSpecRequest:
       type: object

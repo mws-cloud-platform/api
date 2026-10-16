@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Artifact Registry
   description: Публичная спецификация сервиса Artifact Registry
 
@@ -1260,7 +1260,7 @@ components:
                 type: string
             url:
               type: string
-              description: Адрес для OCI Registry API (<distribution host>/<project>/<registry>/<repository>@<digest>)
+              description: Адрес для OCI Registry API (`<хост>/<проект>/<реестр>/<репозиторий>@<хэш>`)
             size:
               type: string
               description: |-
@@ -1498,7 +1498,9 @@ components:
       name: digest
       in: path
       required: true
-      description: the cryptographic checksum digest of the object, in the pattern '<algorithm>:<encoded>'
+      description: |-
+        Уникальный криптографический хэш содержимого в формате `sha-256:<хэш>`, который вычисляется при сборке образа.
+        Для идентификации артефактов используется хэш манифеста.
       style: simple
       schema:
         type: string
@@ -1537,7 +1539,9 @@ components:
       name: repository
       in: path
       required: true
-      description: Название репозитория. Обязательный параметр. Полное название репозитория не должно превышать 255 символов. Формат полного названия {project}/{registry}/{repository}
+      description: |-
+        Имя репозитория (обязательный параметр). Используется в командах `docker push`/`docker pull` следующим образом: `docker push registry.mwsapis.ru/<проект>/<реестр>/<репозиторий>`.
+        Длина строки `<проект>/<реестр>/<репозиторий>` не должна превышать 255 символов.
       style: simple
       schema:
         type: string

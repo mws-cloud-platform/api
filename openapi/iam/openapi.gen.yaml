@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: Identity and Access Management (IAM)
   description: Публичная спецификация сервиса Identity and Access Management (IAM)
 
@@ -231,7 +231,7 @@ paths:
       summary: Получить список HMAC-ключей для сервисного аккаунта
       operationId: ListHmacKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_7bd0d9ef"
+        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
@@ -373,6 +373,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_showDeleted"
       security:
         - Authorization: []
       responses:
@@ -622,12 +623,13 @@ paths:
       summary: Получить список API-ключей для сервисного аккаунта
       operationId: ListApiKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_7bd0d9ef"
+        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
+        - $ref: "#/components/parameters/query_showDeleted"
       security:
         - Authorization: []
       responses:
@@ -671,7 +673,7 @@ paths:
         Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
       operationId: UpsertApiKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_7bd0d9ef"
+        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
         - $ref: "#/components/parameters/path_apiKey"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
@@ -711,7 +713,7 @@ paths:
       summary: Получить информацию об API-ключе
       operationId: GetApiKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_7bd0d9ef"
+        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
         - $ref: "#/components/parameters/path_apiKey"
         - $ref: "#/components/parameters/path_project"
       security:
@@ -735,7 +737,7 @@ paths:
       summary: Удалить API-ключ
       operationId: DeleteApiKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_7bd0d9ef"
+        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
         - $ref: "#/components/parameters/path_apiKey"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/query_ifExist"
@@ -1135,6 +1137,7 @@ components:
 
     AuthorizedKeyResponse:
       type: object
+      description: Авторизованный ключ (authorized key) — это ключ с алгоритмом шифрования ES256, применяемый для аутентификации во всех сервисах MWS (исключая Object Storage, Artifact Registry и GPT)
       properties:
         kind:
           type: string
@@ -1243,6 +1246,7 @@ components:
 
     AuthorizedKeyRequest:
       type: object
+      description: Авторизованный ключ (authorized key) — это ключ с алгоритмом шифрования ES256, применяемый для аутентификации во всех сервисах MWS (исключая Object Storage, Artifact Registry и GPT)
       properties:
         metadata:
           type: object
@@ -1380,6 +1384,10 @@ components:
               description: Время последней аутентификации
               format: date-time
               example: 2024-04-23T07:41:25.261549Z
+            active:
+              type: boolean
+              description: Флаг, указывающий на текущее состояние API‑ключа. Активный ключ может использоваться для аутентификации, деактивированный — нет
+              default: true
 
     ApiKeyRequest:
       type: object
@@ -1588,7 +1596,7 @@ components:
       schema:
         type: string
 
-    path_serviceAccount_7bd0d9ef:
+    path_serviceAccount_96c82466:
       name: serviceAccount
       in: path
       required: true

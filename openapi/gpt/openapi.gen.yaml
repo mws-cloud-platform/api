@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.8.0
+  version: 0.9.0
   title: GPT Model Hub
   description: Публичная спецификация сервиса GPT Model Hub
 
@@ -36,6 +36,7 @@ paths:
           - `spec.outputModalities.embedding`
           - `spec.outputModalities.audio`
           - `spec.outputModalities.reranking`
+          - `spec.outputModalities.decision`
           - `spec.outputModalities.transcription`
       
         Поля, по которым можно сортировать (`orderBy`):
@@ -127,6 +128,7 @@ paths:
           - `status.outputModalities.embedding`
           - `status.outputModalities.audio`
           - `status.outputModalities.reranking`
+          - `status.outputModalities.decision`
           - `status.outputModalities.transcription`
       
         Поля, по которым можно сортировать (`orderBy`):
@@ -281,6 +283,7 @@ components:
   schemas:
     ModelResponse:
       type: object
+      description: Модель – это набор числовых параметров (весов) и архитектура нейронной сети, полученных в результате обучения. При каждом запросе вычисляет наиболее вероятный результат, используя знания, заложенные в этих параметрах, и конфигурацию, переданную на вход
       properties:
         kind:
           type: string
@@ -417,16 +420,25 @@ components:
       properties:
         text:
           type: boolean
+          description: Признак того, что модель поддерживает текстовый вывод
         embedding:
           type: boolean
+          description: Признак того, что модель поддерживает вывод эмбеддингов
         audio:
           type: boolean
+          description: Признак того, что модель поддерживает аудиовывод
         image:
           type: boolean
+          description: Признак того, что модель поддерживает вывод изображений
         reranking:
           type: boolean
+          description: Признак того, что модель поддерживает переранжирование результатов
+        decision:
+          type: boolean
+          description: Признак того, что модель поддерживает принятие решений
         transcription:
           type: boolean
+          description: Признак того, что модель поддерживает транскрипцию
       required:
         - text
         - embedding
@@ -505,6 +517,7 @@ components:
 
     DeploymentResponse:
       type: object
+      description: Деплоймент модели – это выделенный доступ к модели у пользователя, имеющий собственную конфигурацию
       properties:
         kind:
           type: string
@@ -601,6 +614,7 @@ components:
 
     DeploymentRequest:
       type: object
+      description: Деплоймент модели – это выделенный доступ к модели у пользователя, имеющий собственную конфигурацию
       properties:
         metadata:
           type: object
