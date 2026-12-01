@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Secret Manager
   description: Публичная спецификация сервиса Secret Manager
 
@@ -122,7 +122,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
       security:
         - Authorization: []
       requestBody:
@@ -157,7 +157,7 @@ paths:
       operationId: GetSecret
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
       security:
         - Authorization: []
       responses:
@@ -184,7 +184,7 @@ paths:
         - $ref: "#/components/parameters/query_cascade"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
       security:
         - Authorization: []
       responses:
@@ -205,7 +205,7 @@ paths:
       operationId: AddSecretVersion
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
       security:
         - Authorization: []
       requestBody:
@@ -255,7 +255,7 @@ paths:
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
       security:
         - Authorization: []
       responses:
@@ -280,7 +280,7 @@ paths:
       operationId: GetData
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
         - $ref: "#/components/parameters/path_version"
       security:
         - Authorization: []
@@ -332,7 +332,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
         - $ref: "#/components/parameters/path_version"
       security:
         - Authorization: []
@@ -362,7 +362,7 @@ paths:
       operationId: GetSecretVersion
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
         - $ref: "#/components/parameters/path_version"
       security:
         - Authorization: []
@@ -389,7 +389,7 @@ paths:
         - $ref: "#/components/parameters/query_validateOnly"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
         - $ref: "#/components/parameters/path_version"
       security:
         - Authorization: []
@@ -417,7 +417,6 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `spec.subject.user.idPath`
           - `spec.subject.serviceAccount.idPath`
-          - `spec.subject.systemServiceAccount.idPath`
           - `spec.subject.serviceAgent.idPath`
           - `spec.subject.userFederation.id.idPath`
           - `spec.subject.userFederation.context.subject`
@@ -431,7 +430,7 @@ paths:
       operationId: ListRoleBindings
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_filter"
@@ -480,7 +479,7 @@ paths:
       operationId: UpsertRoleBinding
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
         - $ref: "#/components/parameters/path_roleBinding"
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/query_createOnly"
@@ -519,7 +518,7 @@ paths:
       operationId: GetRoleBinding
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
         - Authorization: []
@@ -543,7 +542,7 @@ paths:
       operationId: DeleteRoleBinding
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_a01851f2"
+        - $ref: "#/components/parameters/path_name_4b569421"
         - $ref: "#/components/parameters/path_roleBinding"
       security:
         - Authorization: []
@@ -1674,7 +1673,7 @@ components:
       schema:
         type: string
 
-    path_name_a01851f2:
+    path_name_4b569421:
       name: name
       in: path
       required: true

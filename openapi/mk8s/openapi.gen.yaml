@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Managed Kubernetes
   description: Публичная спецификация сервиса Managed Kubernetes
 
@@ -156,7 +156,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClusterResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 412, 422, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 412, 422, 500, 503
           content:
             application/json:
               schema:
@@ -330,7 +330,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/NodeGroupResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 412, 422, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 412, 422, 500, 503
           content:
             application/json:
               schema:
@@ -903,7 +903,6 @@ components:
               type: string
               description: Корневой сертификат кластера
               format: byte
-              nullable: true
             network:
               type: object
               properties:
@@ -1000,7 +999,6 @@ components:
                   
                     Пример: "192.168.1.1"
                   example: 192.168.1.2
-                  nullable: true
                 publicEndpoint:
                   type: object
                   description: Внешний IP-адрес
@@ -1035,7 +1033,6 @@ components:
                     IPv4-адрес
                   
                     Пример: "192.168.1.1"
-                  nullable: true
               nullable: true
             versionControl:
               allOf:
@@ -1046,7 +1043,7 @@ components:
               properties:
                 state:
                   type: string
-                  description: Текущий статус кластера
+                  description: Текущий статус кластера. Отображает текущие операции, производимые над кластером
                   enum:
                     - "INIT"
                     - "PENDING"
@@ -1055,11 +1052,19 @@ components:
                     - "DEGRADED"
                     - "DELETING"
                     - "UNKNOWN"
-                  nullable: true
+                    - "POWERED_OFF"
+                    - "UPDATING"
                 message:
                   type: string
-                  nullable: true
               nullable: true
+            health:
+              $ref: '#/components/schemas/ClusterHealth'
+              description: Здоровье кластера
+            conditions:
+              type: array
+              description: Детали текущего состояния кластера (статус и здоровье)
+              items:
+                $ref: '#/components/schemas/ClusterConditionResponse'
             plugins:
               allOf:
                 - $ref: '#/components/schemas/PluginsStatusResponse'
@@ -1117,6 +1122,31 @@ components:
           allOf:
             - $ref: '#/components/schemas/MaintenanceWindowResponse'
           nullable: true
+
+    ClusterHealth:
+      type: string
+      description: |-
+        Здоровье кластера:
+          * `ALIVE` — кластер работает штатно
+          * `DEGRADED` — кластер деградировал, подробности в conditions
+          * `UNKNOWN` — состояние кластера неизвестно
+      enum:
+        - "ALIVE"
+        - "DEGRADED"
+        - "UNKNOWN"
+
+    ClusterConditionResponse:
+      type: object
+      description: Детали текущего состояния кластера (статус и здоровье)
+      properties:
+        reason:
+          type: string
+          description: Код текущего состояния кластера
+        message:
+          type: string
+          description: Расширенная информация для кода текущего состояния кластера
+      required:
+        - reason
 
     PluginsStatusResponse:
       type: object
@@ -1810,7 +1840,6 @@ components:
         deviceName:
           type: string
           description: Имя устройства в /dev/disk/by-id/mws-*. Если не указано — mws-{name}
-          nullable: true
         size:
           type: string
           description: |-
@@ -1927,7 +1956,6 @@ components:
             cpu:
               type: string
               description: Количество ядер vCPU на узле
-              nullable: true
             memory:
               type: string
               description: |-
@@ -1945,7 +1973,6 @@ components:
                   - "1024 kb"
                   - "1.5 TB"
               example: 16 GB
-              nullable: true
             imageStorageSize:
               type: string
               description: |-
@@ -1960,12 +1987,10 @@ components:
                   - "1 B"
                   - "1024 kb"
                   - "1.5 TB"
-              nullable: true
             imageStorageIops:
               type: integer
               description: Количество операций ввода-вывода в секунду (IOPS) для хранилища образов и контейнеров
               format: int64
-              nullable: true
             maxPods:
               type: integer
               description: Максимальное количество Pod, которые можно запланировать на каждом узле группы
@@ -1974,17 +1999,14 @@ components:
               description: Параметры локальных дисков для каждого узла в группе узлов
               items:
                 $ref: '#/components/schemas/LocalDiskStatusResponse'
-              nullable: true
             dataCache:
               type: boolean
               description: Включено ли кэширование данных для группы узлов. Принимает значение false, если пользователь не задавал значение для кэширования при создании диска в Managed Kubernetes
-              nullable: true
             scale:
               type: object
               properties:
                 fixed:
                   type: integer
-                  nullable: true
                 autoscaling:
                   type: object
                   properties:
@@ -2002,17 +2024,14 @@ components:
             nodesReady:
               type: integer
               description: Текущее количество узлов, готовых для работы
-              nullable: true
             labels:
               type: array
               items:
                 $ref: '#/components/schemas/NodeLabelSpecResponse'
-              nullable: true
             taints:
               type: array
               items:
                 $ref: '#/components/schemas/NodeTaintSpecResponse'
-              nullable: true
             rolloutStrategy:
               type: object
               description: Стратегия обновления (rollout) узлов в группе узлов
@@ -2061,7 +2080,7 @@ components:
               properties:
                 state:
                   type: string
-                  description: Текущий статус группы узлов
+                  description: Текущий статус группы узлов. Отображает текущие операции, производимые над группой узлов
                   enum:
                     - "INIT"
                     - "PENDING"
@@ -2072,11 +2091,19 @@ components:
                     - "DEGRADED"
                     - "DELETING"
                     - "UNKNOWN"
-                  nullable: true
+                    - "UPDATING"
+                    - "SCALING"
                 message:
                   type: string
-                  nullable: true
               nullable: true
+            health:
+              $ref: '#/components/schemas/NodeGroupHealth'
+              description: Здоровье группы узлов
+            conditions:
+              type: array
+              description: Детали текущего состояния группы узлов (статус и здоровье)
+              items:
+                $ref: '#/components/schemas/NodeGroupConditionResponse'
 
     NodeGroupStatusNetworkResponse:
       type: object
@@ -2103,11 +2130,9 @@ components:
         name:
           type: string
           description: Уникальное имя диска в рамках виртуальной машины
-          nullable: true
         deviceName:
           type: string
           description: Имя устройства в `/dev/disk/by-id/mws-*`. Если не указано — `mws-{name}`
-          nullable: true
         size:
           type: string
           description: |-
@@ -2124,7 +2149,6 @@ components:
               - "1 B"
               - "1024 kb"
               - "1.5 TB"
-          nullable: true
 
     NodeGroupVersionControlStatusResponse:
       type: object
@@ -2140,6 +2164,31 @@ components:
           allOf:
             - $ref: '#/components/schemas/MaintenanceWindowResponse'
           nullable: true
+
+    NodeGroupHealth:
+      type: string
+      description: |-
+        Здоровье группы узлов:
+          * `ALIVE` — группа узлов работает штатно
+          * `DEGRADED` — группа узлов деградировала, подробности в conditions
+          * `UNKNOWN` — состояние группы узлов неизвестно
+      enum:
+        - "ALIVE"
+        - "DEGRADED"
+        - "UNKNOWN"
+
+    NodeGroupConditionResponse:
+      type: object
+      description: Детали текущего состояния группы узлов (статус и здоровье)
+      properties:
+        reason:
+          type: string
+          description: Код текущего состояния группы узлов
+        message:
+          type: string
+          description: Расширенная информация для кода текущего состояния группы узлов
+      required:
+        - reason
 
     NodeGroupRequest:
       type: object
@@ -2387,7 +2436,6 @@ components:
         deviceName:
           type: string
           description: Имя устройства в /dev/disk/by-id/mws-*. Если не указано — mws-{name}
-          nullable: true
         size:
           type: string
           description: |-

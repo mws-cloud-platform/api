@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Managed ClickHouse
   description: Публичная спецификация сервиса Managed ClickHouse
 
@@ -76,6 +76,7 @@ paths:
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       responses:
@@ -103,6 +104,7 @@ paths:
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       responses:
@@ -153,6 +155,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       requestBody:
@@ -209,6 +212,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/query_purge"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       responses:
@@ -380,6 +384,7 @@ paths:
         - $ref: "#/components/parameters/path_backup"
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       requestBody:
@@ -439,6 +444,7 @@ paths:
         - $ref: "#/components/parameters/path_cluster"
         - $ref: "#/components/parameters/path_backup"
         - $ref: "#/components/parameters/query_purge"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       responses:
@@ -491,7 +497,6 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `metadata.id.user`
           - `metadata.displayName`
-          - `spec.role.name`
       
         Поля, по которым можно сортировать (`orderBy`):
           - `metadata.id.user`
@@ -557,6 +562,7 @@ paths:
         - $ref: "#/components/parameters/path_user"
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       requestBody:
@@ -615,6 +621,7 @@ paths:
         - $ref: "#/components/parameters/path_backup"
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       requestBody:
@@ -1307,7 +1314,7 @@ components:
         retainPeriodDays:
           type: integer
           description: Количество дней хранения успешно снятой резервной копии
-          default: 7
+          default: 2
 
     MaintenanceWindowResponse:
       type: object
@@ -2393,7 +2400,7 @@ components:
         retainPeriodDays:
           type: integer
           description: Количество дней хранения успешно снятой резервной копии
-          default: 7
+          default: 2
 
     MaintenanceWindowRequest:
       type: object
@@ -3136,6 +3143,15 @@ components:
       description: |-
         Обновить ресурс, если он существует. Если ресурс не существует, будет возвращен ответ `Not Found`.
         Если прав на выполнение операции недостаточно, будет возвращен ответ `PermissionDenied`
+      style: form
+      explode: true
+      schema:
+        type: boolean
+
+    query_validateOnly:
+      name: validateOnly
+      in: query
+      description: Dry run позволяет выполнить все проверки для выполнения операции, но не выполнять саму операцию.
       style: form
       explode: true
       schema:

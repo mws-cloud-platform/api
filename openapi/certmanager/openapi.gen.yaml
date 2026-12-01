@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Certificate Manager
   description: Публичная спецификация сервиса Certificate Manager
 
@@ -28,7 +28,6 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `spec.subject.user.idPath`
           - `spec.subject.serviceAccount.idPath`
-          - `spec.subject.systemServiceAccount.idPath`
           - `spec.subject.serviceAgent.idPath`
           - `spec.subject.userFederation.id.idPath`
           - `spec.subject.userFederation.context.subject`
@@ -177,7 +176,7 @@ paths:
       operationId: GetChallengeToken
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_d65f90e0"
+        - $ref: "#/components/parameters/path_name_b899a2a8"
         - $ref: "#/components/parameters/path_token"
       security: []
       responses:
@@ -252,7 +251,7 @@ paths:
       operationId: GetCertificateContent
       parameters:
         - $ref: "#/components/parameters/path_project"
-        - $ref: "#/components/parameters/path_name_7c9992c0"
+        - $ref: "#/components/parameters/path_name_835d4462"
       security:
         - Authorization: []
       responses:
@@ -1087,6 +1086,11 @@ components:
             При обновлении ресурса можно передать только текущее значение
           items:
             type: string
+            description: |-
+              Примеры:
+                - "example.com"
+                - "www.example.com"
+            example: example.com
 
     CertificateChallengeType:
       type: string
@@ -1128,7 +1132,13 @@ components:
             При обновлении ресурса можно передать только текущее значение
         profile:
           type: string
-          description: Профиль сертификата
+          description: |-
+            Профиль сертификата
+          
+            Примеры:
+              - "classic"
+              - "shortlived"
+          example: classic
       required:
         - server
         - challengeType
@@ -1488,6 +1498,11 @@ components:
             При обновлении ресурса можно передать только текущее значение
           items:
             type: string
+            description: |-
+              Примеры:
+                - "example.com"
+                - "www.example.com"
+            example: example.com
 
     CertificateManagedSpecIssuerRequest:
       type: object
@@ -1519,7 +1534,13 @@ components:
             При обновлении ресурса можно передать только текущее значение
         profile:
           type: string
-          description: Профиль сертификата
+          description: |-
+            Профиль сертификата
+          
+            Примеры:
+              - "classic"
+              - "shortlived"
+          example: classic
 
     ApiError:
       type: object
@@ -1658,7 +1679,7 @@ components:
       schema:
         type: string
 
-    path_name_7c9992c0:
+    path_name_835d4462:
       name: name
       in: path
       required: true
@@ -1667,7 +1688,7 @@ components:
       schema:
         type: string
 
-    path_name_d65f90e0:
+    path_name_b899a2a8:
       name: name
       in: path
       required: true

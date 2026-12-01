@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Resource Manager
   description: Публичная спецификация сервиса Resource Manager
 
@@ -204,7 +204,6 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `spec.subject.user.idPath`
           - `spec.subject.serviceAccount.idPath`
-          - `spec.subject.systemServiceAccount.idPath`
           - `spec.subject.serviceAgent.idPath`
           - `spec.subject.userFederation.id.idPath`
           - `spec.subject.userFederation.context.subject`
@@ -817,7 +816,7 @@ components:
       properties:
         items:
           type: array
-          description: List of public role bindings
+          description: Список привязок ролей
           items:
             $ref: '#/components/schemas/CommonRoleBindingResponse'
         nextPageToken:
@@ -828,6 +827,7 @@ components:
 
     CommonRoleBindingResponse:
       type: object
+      description: Привязка роли — это связь субъекта (пользователя, сервисного аккаунта, группы пользователей или другой сущности) и роли, определяющая права субъекта на проект или организацию
       properties:
         kind:
           type: string
@@ -1111,6 +1111,7 @@ components:
 
     CommonRoleBindingRequest:
       type: object
+      description: Привязка роли — это связь субъекта (пользователя, сервисного аккаунта, группы пользователей или другой сущности) и роли, определяющая права субъекта на проект или организацию
       properties:
         metadata:
           type: object

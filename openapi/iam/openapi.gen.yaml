@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Identity and Access Management (IAM)
   description: Публичная спецификация сервиса Identity and Access Management (IAM)
 
@@ -224,6 +224,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
 
+  /iam/v1/iamOrganizations/{organization}:
+    get:
+      tags:
+        - iamOrganization
+      summary: Получение сервисной организации
+      description: Возвращает запрошенные значения квот в spec и подтверждённые сервисами(рантаймами IAM) значения и потребление в status
+      operationId: GetIamOrganization
+      parameters:
+        - $ref: "#/components/parameters/path_organization"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IamOrganizationResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
   /iam/v1/projects/{project}/serviceAccounts/{serviceAccount}/hmacKeys:
     get:
       tags:
@@ -231,7 +256,7 @@ paths:
       summary: Получить список HMAC-ключей для сервисного аккаунта
       operationId: ListHmacKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
+        - $ref: "#/components/parameters/path_serviceAccount_bc021309"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
@@ -623,7 +648,7 @@ paths:
       summary: Получить список API-ключей для сервисного аккаунта
       operationId: ListApiKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
+        - $ref: "#/components/parameters/path_serviceAccount_bc021309"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_pageToken"
@@ -673,7 +698,7 @@ paths:
         Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
       operationId: UpsertApiKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
+        - $ref: "#/components/parameters/path_serviceAccount_bc021309"
         - $ref: "#/components/parameters/path_apiKey"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/header_Idempotency-Key"
@@ -713,7 +738,7 @@ paths:
       summary: Получить информацию об API-ключе
       operationId: GetApiKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
+        - $ref: "#/components/parameters/path_serviceAccount_bc021309"
         - $ref: "#/components/parameters/path_apiKey"
         - $ref: "#/components/parameters/path_project"
       security:
@@ -737,7 +762,7 @@ paths:
       summary: Удалить API-ключ
       operationId: DeleteApiKey
       parameters:
-        - $ref: "#/components/parameters/path_serviceAccount_96c82466"
+        - $ref: "#/components/parameters/path_serviceAccount_bc021309"
         - $ref: "#/components/parameters/path_apiKey"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/query_ifExist"
@@ -762,7 +787,10 @@ components:
       properties:
         accessToken:
           type: string
-          description: Поле содержит чувствительные данные. Ограничьте доступ к ним
+          description: |-
+            Выпущенный IAM-токен доступа
+          
+            Поле содержит чувствительные данные. Ограничьте доступ к ним
           example: MTQ0NjJkZmQ5OTM2NDE1ZTZjNGZmZjI3
         expirationTs:
           type: string
@@ -1013,6 +1041,159 @@ components:
 
     ServiceAccountSpecRequest:
       type: object
+
+    IamOrganizationResponse:
+      type: object
+      description: 'Сервисная организация: служебные настройки в домене IAM; сейчас — организационные квоты'
+      properties:
+        metadata:
+          $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
+          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+        spec:
+          $ref: '#/components/schemas/IamOrganizationSpecResponse'
+          description: Запрошенные значения организационных квот
+        status:
+          $ref: '#/components/schemas/IamOrganizationStatusResponse'
+          description: Общее состояние доставки квот и фактические значения, подтверждённые сервисами(рантаймы IAM)
+      required:
+        - metadata
+        - spec
+        - status
+
+    CommonTypedResourceMetadataResponse:
+      type: object
+      description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+      properties:
+        id:
+          type: string
+          description: |-
+            ID свойства
+          
+            Строка в формате: "servicename/foos/{foo}/bars/{bar}"
+          
+            Пример: "servicename/foos/myFoo/bars/myBar"
+        displayName:
+          type: string
+          description: Отображаемое имя свойства
+        createTime:
+          type: string
+          description: Дата создания объекта
+          format: date-time
+        updateTime:
+          type: string
+          description: Дата последнего изменения объекта
+          format: date-time
+        deleteTime:
+          type: string
+          description: Время запроса на удаление ресурса
+          format: date-time
+        purgeTime:
+          type: string
+          description: Время удаления ресурса
+          format: date-time
+        usages:
+          type: array
+          description: Связи с другими ресурсами. В зависимости от типа связи операции над ресурсом могут быть ограничены
+          items:
+            $ref: '#/components/schemas/UsageResponse'
+        etag:
+          type: string
+          description: Идентификатор состояния ресурса, позволяет отслеживать изменение ресурса
+        description:
+          type: string
+          description: Описание ресурса
+
+    UsageResponse:
+      type: object
+      description: Связь ресурса с другим ресурсом. В зависимости от типа связи операции над ресурсом могут быть ограничены
+      properties:
+        usageType:
+          type: string
+          description: Тип связи. Помимо стандартных `own` и `use` могут быть добавлены специализированные типы для конкретных сервисов
+        name:
+          type: string
+          description: Имя связи. Требуется для модификации коллекции
+        resource:
+          type: string
+          description: Ссылка на ресурс
+      required:
+        - usageType
+        - name
+        - resource
+
+    IamOrganizationSpecResponse:
+      type: object
+      description: Запрошенные значения организационных квот
+      properties:
+        quotas:
+          type: array
+          description: Набор квот с запрашиваемыми значениями
+          items:
+            $ref: '#/components/schemas/OrgQuotaValueResponse'
+      required:
+        - quotas
+
+    OrgQuotaValueResponse:
+      type: object
+      description: Запрошенное значение организационной квоты
+      properties:
+        name:
+          type: string
+          description: Имя квоты из реестра организационных квот
+          example: projectCount
+        value:
+          type: string
+          description: Значение квоты. Формат разбирается сервисом-приёмником; null не поддерживается
+          example: "20"
+        unit:
+          $ref: '#/components/schemas/OrgQuotaValueUnit'
+          description: Тип квоты
+      required:
+        - name
+        - value
+        - unit
+
+    OrgQuotaValueUnit:
+      type: string
+      description: Тип квоты
+      enum:
+        - "COUNT"
+        - "RATE"
+
+    IamOrganizationStatusResponse:
+      type: object
+      description: Общее состояние доставки квот и фактические значения, подтверждённые сервисами(рантаймы IAM)
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            quotas:
+              type: array
+              description: Набор квот с актуальными значениями
+              items:
+                $ref: '#/components/schemas/OrgQuotaStatusResponse'
+          required:
+            - quotas
+
+    OrgQuotaStatusResponse:
+      type: object
+      description: Фактическое значение организационной квоты и её потребление в сервисе-приёмнике
+      properties:
+        name:
+          type: string
+          description: Имя организационной квоты
+          example: projectCount
+        value:
+          type: string
+          description: Фактическое значение, подтверждённое сервисом-приёмником
+          example: "20"
+        usage:
+          type: string
+          description: Текущее потребление квоты, если сервис-приёмник его возвращает
+          example: "7"
+      required:
+        - name
+        - value
 
     HmacKeyListResponse:
       type: object
@@ -1315,9 +1496,8 @@ components:
     ApiKeyResponse:
       type: object
       description: |-
-        API-ключ — это уникальная строка длиной 128 символов, предназначенная для
-        упрощенной аутентификации сервисных аккаунтов в тех облачных сервисах, которые
-        не поддерживают авторизованные ключи
+        API-ключ — это уникальная строка, которая используется для аутентификации сервисного аккаунта
+        без получения IAM-токена в сервисах, поддерживающих такой способ аутентификации
       properties:
         kind:
           type: string
@@ -1392,9 +1572,8 @@ components:
     ApiKeyRequest:
       type: object
       description: |-
-        API-ключ — это уникальная строка длиной 128 символов, предназначенная для
-        упрощенной аутентификации сервисных аккаунтов в тех облачных сервисах, которые
-        не поддерживают авторизованные ключи
+        API-ключ — это уникальная строка, которая используется для аутентификации сервисного аккаунта
+        без получения IAM-токена в сервисах, поддерживающих такой способ аутентификации
       properties:
         metadata:
           type: object
@@ -1579,6 +1758,15 @@ components:
       schema:
         type: string
 
+    path_organization:
+      name: organization
+      in: path
+      required: true
+      description: Организация.
+      style: simple
+      schema:
+        type: string
+
     path_project:
       name: project
       in: path
@@ -1596,7 +1784,7 @@ components:
       schema:
         type: string
 
-    path_serviceAccount_96c82466:
+    path_serviceAccount_bc021309:
       name: serviceAccount
       in: path
       required: true

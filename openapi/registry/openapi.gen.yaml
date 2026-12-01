@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Artifact Registry
   description: Публичная спецификация сервиса Artifact Registry
 
@@ -32,16 +32,12 @@ paths:
           - `spec.lifecyclePolicy`
           - `status.ready.state`
           - `metadata.deleteTime`
-          - `spec.archived`
       
         Поля, по которым можно сортировать (`orderBy`):
           - `metadata.id.name`
           - `metadata.name`
           - `metadata.displayName`
           - `metadata.createTime`
-          - `status.lastPullTime`
-          - `status.repositoriesCount`
-          - `status.size`
       operationId: RegistriesList
       parameters:
         - $ref: "#/components/parameters/path_project"
@@ -192,8 +188,6 @@ paths:
           - `metadata.name`
           - `metadata.displayName`
           - `metadata.createTime`
-          - `status.lastPullTime`
-          - `status.imagesCount`
       operationId: RepositoriesList
       parameters:
         - $ref: "#/components/parameters/path_project"
@@ -340,7 +334,6 @@ paths:
           - `metadata.id.name`
           - `metadata.name`
           - `metadata.displayName`
-          - `spec.active`
       
         Поля, по которым можно сортировать (`orderBy`):
           - `metadata.id.name`
@@ -348,8 +341,6 @@ paths:
           - `metadata.displayName`
           - `metadata.createTime`
           - `metadata.updateTime`
-          - `spec.active`
-          - `status.ruleCount`
           - `status.usedByRegistry`
       operationId: RegistryLifecyclePoliciesList
       parameters:
@@ -1060,6 +1051,7 @@ components:
               type: integer
               description: Количество тэгов, которые нужно оставить, если тэгов меньше чем это количество, то проверка на дату не повлияет на удаление, даже если она проходит. Должно быть задано retain или expireDuration
               format: uint32
+              example: 5
               nullable: true
             duration:
               type: string
@@ -1083,6 +1075,7 @@ components:
                   - "1h10m42s"
                   - "-(1d 2h 3m 4s 5ms 6us 7ns)"
                   - "42"
+              example: 10d
               nullable: true
           nullable: true
         filter:
@@ -1152,6 +1145,7 @@ components:
               type: integer
               description: Количество тэгов, которые нужно оставить, если тэгов меньше чем это количество, то проверка на дату не повлияет на удаление, даже если она проходит. Должно быть задано retain или expireDuration
               format: uint32
+              example: 5
               nullable: true
             duration:
               type: string
@@ -1175,6 +1169,7 @@ components:
                   - "1h10m42s"
                   - "-(1d 2h 3m 4s 5ms 6us 7ns)"
                   - "42"
+              example: 10d
               nullable: true
           nullable: true
         filter:
@@ -1236,10 +1231,22 @@ components:
       properties:
         mediaType:
           type: string
-          description: Тип манифеста (manifest.mediaType)
+          description: |-
+            Тип манифеста (manifest.mediaType)
+          
+            Примеры:
+              - "application/vnd.oci.image.manifest.v1+json"
+              - "application/vnd.oci.image.index.v1+json"
+          example: application/vnd.oci.image.manifest.v1+json
         artifactType:
           type: string
-          description: Тип артефакта (config.mediaType)
+          description: |-
+            Тип артефакта (config.mediaType)
+          
+            Примеры:
+              - "application/vnd.cncf.helm.config.v1+json"
+              - "application/vnd.oci.image.config.v1+json"
+          example: application/vnd.cncf.helm.config.v1+json
 
     ArtifactStatusResponse:
       type: object
@@ -1617,6 +1624,12 @@ components:
       explode: true
       schema:
         type: string
+        description: |-
+          Примеры:
+            - "VULNERABILITY"
+            - "SBOM_SPDX"
+            - "SBOM_CYCLONEDX"
+        example: VULNERABILITY
 
     query_updateOnly:
       name: updateOnly

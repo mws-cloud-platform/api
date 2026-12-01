@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Virtual Infrastructure
   description: Публичная спецификация сервиса Virtual Infrastructure
 
@@ -151,6 +151,11 @@ paths:
       responses:
         "201":
           description: VDC создан
+          headers:
+            Reconciliation-Job-ID:
+              description: Reconciliation Job ID
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -204,6 +209,11 @@ paths:
       responses:
         "200":
           description: Информация о VDC
+          headers:
+            Reconciliation-Job-ID:
+              description: Reconciliation Job ID
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -640,7 +650,16 @@ components:
               - "datacenters/myDatacenter"
               - "myDatacenter"
         edgeRouter:
-          $ref: '#/components/schemas/EdgeRouterSpecRequest'
+          allOf:
+            - $ref: '#/components/schemas/EdgeRouterSpecRequest'
+          description: 'Deprecated: Отказываемся в пользу edgeRouters'
+          nullable: true
+          deprecated: true
+        edgeRouters:
+          type: array
+          description: Список граничных маршрутизаторов (Edge Router) VDC
+          items:
+            $ref: '#/components/schemas/EdgeRouterRequest'
         cpu:
           type: integer
           description: Количество CPU
@@ -679,7 +698,6 @@ components:
             $ref: '#/components/schemas/VIStorageSpecRequest'
       required:
         - zone
-        - edgeRouter
         - cpu
         - memory
         - segmentId
@@ -691,7 +709,7 @@ components:
         networkQoSProfileId:
           type: string
           description: |-
-            Ссылка на ресурс
+            QoS Профиль
           
             Строка в форматах:
               Полный формат:
@@ -712,7 +730,7 @@ components:
         networkZone:
           type: string
           description: |-
-            Ссылка на ресурс
+            Сетевая зона
           
             Строка в форматах:
               Полный формат:
@@ -730,8 +748,26 @@ components:
               - "projects/myProject/networkZoneTypes/myNetworkZoneType"
               - "networkZoneTypes/myNetworkZoneType"
               - "myNetworkZoneType"
+        dfwEnabled:
+          type: boolean
+          description: Статус распределенного межсетевого экрана (Distributed Firewall) для виртуальных машин — включен или выключен
       required:
         - networkQoSProfileId
+
+    EdgeRouterRequest:
+      type: object
+      properties:
+        kind:
+          type: string
+          default: vi/v1/vdc/edge
+        metadata:
+          $ref: '#/components/schemas/CommonTypedResourceMetadataRequest'
+          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+        spec:
+          $ref: '#/components/schemas/EdgeRouterSpecRequest'
+      required:
+        - metadata
+        - spec
 
     BillingType:
       type: string
@@ -803,7 +839,7 @@ components:
           $ref: '#/components/schemas/VDCSpecResponse'
         status:
           allOf:
-            - $ref: '#/components/schemas/ResourceStatusResponse'
+            - $ref: '#/components/schemas/EntityStatusResponse'
           description: Текущее состояние ресурса, вычисляемое системой
           nullable: true
       required:
@@ -921,7 +957,16 @@ components:
               - "datacenters/myDatacenter"
               - "myDatacenter"
         edgeRouter:
-          $ref: '#/components/schemas/EdgeRouterSpecResponse'
+          allOf:
+            - $ref: '#/components/schemas/EdgeRouterSpecResponse'
+          description: 'Deprecated: Отказываемся в пользу edgeRouters'
+          nullable: true
+          deprecated: true
+        edgeRouters:
+          type: array
+          description: Список граничных маршрутизаторов (Edge Router) VDC
+          items:
+            $ref: '#/components/schemas/EdgeRouterResponse'
         cpu:
           type: integer
           description: Количество CPU
@@ -960,10 +1005,13 @@ components:
             $ref: '#/components/schemas/VIStorageSpecResponse'
         dfwEnabled:
           type: boolean
-          description: Статус распределенного межсетевого экрана (Distributed Firewall) для виртуальных машин — включен или выключен
+          description: |-
+            Deprecated: Отказываемся в пользу dfwEnabled флагов на конкретном edgeRouter
+          
+            Статус распределенного межсетевого экрана (Distributed Firewall) для виртуальных машин — включен или выключен
+          deprecated: true
       required:
         - zone
-        - edgeRouter
         - cpu
         - memory
         - segmentId
@@ -975,7 +1023,7 @@ components:
         networkQoSProfileId:
           type: string
           description: |-
-            Ссылка на ресурс
+            QoS Профиль
           
             Строка в форматах:
               Полный формат:
@@ -996,7 +1044,7 @@ components:
         networkZone:
           type: string
           description: |-
-            Ссылка на ресурс
+            Сетевая зона
           
             Строка в форматах:
               Полный формат:
@@ -1014,39 +1062,42 @@ components:
               - "projects/myProject/networkZoneTypes/myNetworkZoneType"
               - "networkZoneTypes/myNetworkZoneType"
               - "myNetworkZoneType"
+        dfwEnabled:
+          type: boolean
+          description: Статус распределенного межсетевого экрана (Distributed Firewall) для виртуальных машин — включен или выключен
       required:
         - networkQoSProfileId
 
-    VIStorageSpecResponse:
+    EdgeRouterResponse:
       type: object
       properties:
-        limit:
+        kind:
           type: string
-          description: Storage profile limit
-        storageTypeId:
-          type: string
-          description: |-
-            Ссылка на ресурс
-          
-            Строка в форматах:
-              Полный формат:
-                - "vi/projects/{project}/storageTypes/{storageType}"
-              Сокращенные форматы:
-                - "projects/{project}/storageTypes/{storageType}"
-                - "storageTypes/{storageType}"
-                - "{storageType}"
-          
-            Полный формат всегда корректен.
-            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
-          
-            Примеры:
-              - "vi/projects/myProject/storageTypes/myStorageType"
-              - "projects/myProject/storageTypes/myStorageType"
-              - "storageTypes/myStorageType"
-              - "myStorageType"
+          default: vi/v1/vdc/edge
+        metadata:
+          $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
+          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+        spec:
+          $ref: '#/components/schemas/EdgeRouterSpecResponse'
+        status:
+          allOf:
+            - $ref: '#/components/schemas/EntityStatusResponse'
+          description: Текущее состояние ресурса, вычисляемое системой
+          nullable: true
       required:
-        - limit
-        - storageTypeId
+        - metadata
+        - spec
+
+    EntityStatusResponse:
+      type: object
+      description: Текущее состояние ресурса, вычисляемое системой
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            operation:
+              $ref: '#/components/schemas/OperationStatus'
+              description: Выполняемая операция
 
     ResourceStatusResponse:
       type: object
@@ -1079,6 +1130,44 @@ components:
         - "OK"
         - "FAILED"
         - "PROCESSING"
+
+    OperationStatus:
+      type: string
+      description: Выполняемая операция
+      enum:
+        - "UPSERT"
+        - "DELETE"
+
+    VIStorageSpecResponse:
+      type: object
+      properties:
+        limit:
+          type: string
+          description: Storage profile limit
+        storageTypeId:
+          type: string
+          description: |-
+            Ссылка на ресурс
+          
+            Строка в форматах:
+              Полный формат:
+                - "vi/projects/{project}/storageTypes/{storageType}"
+              Сокращенные форматы:
+                - "projects/{project}/storageTypes/{storageType}"
+                - "storageTypes/{storageType}"
+                - "{storageType}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "vi/projects/myProject/storageTypes/myStorageType"
+              - "projects/myProject/storageTypes/myStorageType"
+              - "storageTypes/myStorageType"
+              - "myStorageType"
+      required:
+        - limit
+        - storageTypeId
 
     NextPageToken:
       type: string

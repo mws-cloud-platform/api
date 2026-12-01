@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Audit Logs
   description: Публичная спецификация сервиса Audit Logs
 
@@ -168,7 +168,8 @@ paths:
                     items:
                       $ref: '#/components/schemas/StorageResponse'
                   nextPageToken:
-                    type: string
+                    $ref: '#/components/schemas/NextPageToken'
+                    description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
                 required:
                   - items
         default:
@@ -319,6 +320,8 @@ paths:
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_filter"
         - $ref: "#/components/parameters/query_orderBy"
+        - $ref: "#/components/parameters/header_X-Forwarded-Port"
+        - $ref: "#/components/parameters/header_X-Forwarded-For-Port"
       security:
         - Authorization: []
       responses:
@@ -334,7 +337,8 @@ paths:
                     items:
                       $ref: '#/components/schemas/CollectorResponse'
                   nextPageToken:
-                    type: string
+                    $ref: '#/components/schemas/NextPageToken'
+                    description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
                 required:
                   - items
         default:
@@ -620,6 +624,10 @@ components:
         - "FAILED"
         - "PROCESSING"
 
+    NextPageToken:
+      type: string
+      description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+
     CollectorRequest:
       type: object
       properties:
@@ -713,7 +721,7 @@ components:
         project:
           type: string
           description: |-
-            Ссылка на ресурс
+            Источник событий: проект
           
             Строка в форматах:
               Полный формат:
@@ -732,7 +740,7 @@ components:
         organization:
           type: string
           description: |-
-            Ссылка на ресурс
+            Источник событий: организация
           
             Строка в форматах:
               Полный формат:
@@ -875,7 +883,7 @@ components:
         project:
           type: string
           description: |-
-            Ссылка на ресурс
+            Источник событий: проект
           
             Строка в форматах:
               Полный формат:
@@ -894,7 +902,7 @@ components:
         organization:
           type: string
           description: |-
-            Ссылка на ресурс
+            Источник событий: организация
           
             Строка в форматах:
               Полный формат:
@@ -1078,6 +1086,22 @@ components:
       style: simple
       schema:
         type: string
+
+    header_X-Forwarded-For-Port:
+      name: X-Forwarded-For-Port
+      in: header
+      style: simple
+      schema:
+        type: string
+        example: 123,456
+
+    header_X-Forwarded-Port:
+      name: X-Forwarded-Port
+      in: header
+      style: simple
+      schema:
+        type: string
+        example: 123,456
 
     path_collectorName:
       name: collectorName

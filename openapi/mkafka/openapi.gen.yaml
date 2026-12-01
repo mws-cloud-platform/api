@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Managed Kafka
   description: Публичная спецификация сервиса Managed Kafka
 
@@ -565,6 +565,159 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
 
+  /mkafka/v1/projects/{project}/clusters/{cluster}/roleBindings:
+    get:
+      tags:
+        - kafkaRoleBinding
+      summary: List Kafka role bindings
+      description: |-
+        Операция позволяет получить список ресурсов
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `spec.userId.id.user`
+          - `spec.topicId.id.topic`
+          - `spec.topicPrefix`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `spec.userId.id.user`
+          - `spec.topicId.id.topic`
+          - `spec.topicPrefix`
+          - `status.ready.state`
+      operationId: ListKafkaRoleBindings
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KafkaRoleBindingPageResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /mkafka/v1/projects/{project}/clusters/{cluster}/roleBindings/{roleBinding}:
+    post:
+      tags:
+        - kafkaRoleBinding
+      summary: Upsert Kafka role binding
+      description: |-
+        Создает привязку роли или обновляет ее метаданные. Поля `spec` изменить нельзя.
+        Привязки глобальных ролей, которые действуют на весь кластер, этим методом изменить нельзя, он вернет FailedPrecondition. Глобальные роли задавайте в `spec.roles` пользователя
+      
+        Метод создает новый ресурс или обновляет существующий.
+        Поддерживается частичное обновление ресурса
+      
+        Поля, переданные в запросе, объединяются с уже существующими полями по следующим правилам:
+          - текущие значения заменяются на новые, переданные в запросе;
+          - если для поля в запросе передается значение `null`, его текущее значение удаляется. Актуально только для опциональных полей, которые могут иметь значение `null`;
+          - простые коллекции полностью перезаписывают существующие;
+          - сложные коллекции объединяются рекурсивно:
+            - элементы идентифицируются по обязательному уникальному атрибуту `name`;
+            - если элементу соответствует элемент в запросе, он обновляется по тем же правилам, что и весь ресурс;
+            - если элемент присутствует в текущем описании ресурса, но отсутствует в запросе, он удаляется;
+            - если элемент присутствует в запросе, но отсутствует в текущем описании ресурса, он создается;
+            - порядок элементов становится таким же, как в запросе.
+      
+        Тип коллекции указывается в описании соответствующего поля
+      
+        Чтобы предотвратить конфликты при конкурентном обновлении ресурса, в запросе нужно передать поле `metadata.etag`.
+        Значение `ETag` вычисляется и возвращается сервисом при каждом обновлении состояния ресурса.
+        Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
+      operationId: UpsertKafkaRoleBinding
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/path_roleBinding"
+        - $ref: "#/components/parameters/query_updateOnly"
+        - $ref: "#/components/parameters/query_createOnly"
+      security:
+        - Authorization: []
+      requestBody:
+        description: Upsert Kafka role binding
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/KafkaRoleBindingRequest'
+      responses:
+        "200":
+          description: Kafka role binding has been upserted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KafkaRoleBindingResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 412, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - kafkaRoleBinding
+      summary: Get Kafka role binding
+      description: Возвращает информацию об указанной привязке роли
+      operationId: GetKafkaRoleBinding
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/path_roleBinding"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KafkaRoleBindingResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - kafkaRoleBinding
+      summary: Delete Kafka role binding
+      description: |-
+        Удаляет указанную привязку роли и отзывает у пользователя права этой роли.
+        Привязку глобальной роли так удалить нельзя. Чтобы отозвать глобальную роль, уберите ее из `spec.roles` пользователя
+      operationId: DeleteKafkaRoleBinding
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_cluster"
+        - $ref: "#/components/parameters/path_roleBinding"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: No content
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
   /mkafka/v1/projects/{project}/clusters/{cluster}/connectors:
     get:
       tags:
@@ -878,6 +1031,9 @@ components:
           type: boolean
           description: Состояние кластера — включен или выключен
           default: true
+        topicsManagementPolicy:
+          $ref: '#/components/schemas/TopicsManagementPolicy'
+          description: 'Политика управления топиками кластера: `MANAGED_ONLY` — управляются только топики, созданные в консоли или через MWS API/CLI; `MIXED` — пользователи с ролью `CLUSTER_ADMIN` могут создавать и управлять неуправляемыми топиками через kafka admin api'
         version:
           type: string
           description: Версия продукта
@@ -933,6 +1089,13 @@ components:
         - version
         - endpoints
         - instances
+
+    TopicsManagementPolicy:
+      type: string
+      description: Политика управления топиками кластера
+      enum:
+        - "MANAGED_ONLY"
+        - "MIXED"
 
     KafkaEndpointResponse:
       type: object
@@ -1721,6 +1884,9 @@ components:
           type: boolean
           description: Состояние кластера — включен или выключен
           default: true
+        topicsManagementPolicy:
+          $ref: '#/components/schemas/TopicsManagementPolicy'
+          description: 'Политика управления топиками кластера: `MANAGED_ONLY` — управляются только топики, созданные в консоли или через MWS API/CLI; `MIXED` — пользователи с ролью `CLUSTER_ADMIN` могут создавать и управлять неуправляемыми топиками через kafka admin api'
         version:
           type: string
           description: |-
@@ -2391,7 +2557,7 @@ components:
       properties:
         roles:
           type: array
-          description: Роли пользователя
+          description: Глобальные роли пользователя, которые действуют на весь кластер. Чтобы назначить роль на отдельные топики, создайте привязку роли
           items:
             $ref: '#/components/schemas/KafkaClusterRoleResponse'
       required:
@@ -2419,7 +2585,99 @@ components:
         - "SCHEMA_REGISTRY_READER"
 
     KafkaUserStatusResponse:
-      $ref: '#/components/schemas/ResourceStatusResponse'
+      type: object
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            roleBindings:
+              type: array
+              description: Привязки ролей пользователя, включая привязки глобальных ролей из `spec.roles`
+              items:
+                $ref: '#/components/schemas/KafkaUserRoleBindingStatusResponse'
+
+    KafkaUserRoleBindingStatusResponse:
+      type: object
+      description: |-
+        Статус привязки роли пользователя.
+        Если нет ни `topicId`, ни `topicPrefix`, роль глобальная и задана в `spec.roles`
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            roleBindingId:
+              type: string
+              description: |-
+                Идентификатор привязки роли
+              
+                Строка в форматах:
+                  Полный формат:
+                    - "mkafka/projects/{project}/clusters/{cluster}/roleBindings/{roleBinding}"
+                  Сокращенные форматы:
+                    - "projects/{project}/clusters/{cluster}/roleBindings/{roleBinding}"
+                    - "clusters/{cluster}/roleBindings/{roleBinding}"
+                    - "roleBindings/{roleBinding}"
+                    - "{roleBinding}"
+              
+                Полный формат всегда корректен.
+                Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+              
+                Примеры:
+                  - "mkafka/projects/myProject/clusters/myCluster/roleBindings/myRoleBinding"
+                  - "projects/myProject/clusters/myCluster/roleBindings/myRoleBinding"
+                  - "clusters/myCluster/roleBindings/myRoleBinding"
+                  - "roleBindings/myRoleBinding"
+                  - "myRoleBinding"
+            topicId:
+              type: string
+              description: |-
+                Топик, на который назначена роль
+              
+                Строка в форматах:
+                  Полный формат:
+                    - "mkafka/projects/{project}/clusters/{cluster}/topics/{topic}"
+                  Сокращенные форматы:
+                    - "projects/{project}/clusters/{cluster}/topics/{topic}"
+                    - "clusters/{cluster}/topics/{topic}"
+                    - "topics/{topic}"
+                    - "{topic}"
+              
+                Полный формат всегда корректен.
+                Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+              
+                Примеры:
+                  - "mkafka/projects/myProject/clusters/myCluster/topics/myTopic"
+                  - "projects/myProject/clusters/myCluster/topics/myTopic"
+                  - "clusters/myCluster/topics/myTopic"
+                  - "topics/myTopic"
+                  - "myTopic"
+            topicPrefix:
+              type: string
+              description: Префикс имен топиков, на которые назначена роль
+            role:
+              $ref: '#/components/schemas/KafkaRoleBindingRole'
+              description: |-
+                Роль, которую привязка назначает пользователю.
+                - `ADMIN`: чтение, запись и просмотр конфигурации топиков. Создавать, изменять и удалять топики роль не позволяет, для этого используйте ресурс топиков. Если роль глобальная, это `CLUSTER_ADMIN` из `spec.roles` пользователя, и она действует на весь кластер.
+                - `PRODUCER`: запись в топики.
+                - `CONSUMER`: чтение топиков.
+                - `SCHEMA_REGISTRY_ADMIN`, `SCHEMA_REGISTRY_WRITER`, `SCHEMA_REGISTRY_READER`: роли Schema Registry. Они бывают только глобальными, назначить их через привязку роли нельзя, задавайте их в `spec.roles` пользователя
+
+    KafkaRoleBindingRole:
+      type: string
+      description: |-
+        Роль, которую привязка назначает пользователю.
+        - `ADMIN`: чтение, запись и просмотр конфигурации топиков. Создавать, изменять и удалять топики роль не позволяет, для этого используйте ресурс топиков. Если роль глобальная, это `CLUSTER_ADMIN` из `spec.roles` пользователя, и она действует на весь кластер.
+        - `PRODUCER`: запись в топики.
+        - `CONSUMER`: чтение топиков.
+        - `SCHEMA_REGISTRY_ADMIN`, `SCHEMA_REGISTRY_WRITER`, `SCHEMA_REGISTRY_READER`: роли Schema Registry. Они бывают только глобальными, назначить их через привязку роли нельзя, задавайте их в `spec.roles` пользователя
+      enum:
+        - "ADMIN"
+        - "PRODUCER"
+        - "CONSUMER"
+        - "SCHEMA_REGISTRY_ADMIN"
+        - "SCHEMA_REGISTRY_WRITER"
+        - "SCHEMA_REGISTRY_READER"
 
     KafkaUserRequest:
       type: object
@@ -2452,7 +2710,7 @@ components:
         roles:
           type: array
           description: |-
-            Роли пользователя
+            Глобальные роли пользователя, которые действуют на весь кластер. Чтобы назначить роль на отдельные топики, создайте привязку роли
           
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           
@@ -2574,6 +2832,239 @@ components:
         config:
           type: string
           description: Дополнительные параметры
+
+    KafkaRoleBindingPageResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Привязки ролей кластера
+          items:
+            $ref: '#/components/schemas/KafkaRoleBindingResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
+    KafkaRoleBindingResponse:
+      type: object
+      description: |-
+        Привязка роли назначает пользователю роль на один топик или на группу топиков с общим префиксом.
+        Для глобальных ролей из `spec.roles` пользователя, которые действуют на весь кластер, сервис сам создает привязки ролей. У таких привязок не заданы ни `topicId`, ни `topicPrefix`, а создать, изменить или удалить их через этот ресурс нельзя
+      properties:
+        kind:
+          type: string
+          default: mkafka/v1/roleBinding
+        metadata:
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/TypedResourceMetadataResponse'
+            - type: object
+              properties:
+                id:
+                  type: string
+                  description: |-
+                    Ссылка на типизированный референс
+                  
+                    Строка в формате: "mkafka/projects/{project}/clusters/{cluster}/roleBindings/{roleBinding}"
+                  
+                    Пример: "mkafka/projects/myProject/clusters/myCluster/roleBindings/myRoleBinding"
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/KafkaRoleBindingSpecResponse'
+          description: |-
+            Параметры привязки роли.
+            Задайте одно из двух полей, либо `topicId`, либо `topicPrefix`. Запрос с обоими полями или без них сервис отклонит
+        status:
+          allOf:
+            - $ref: '#/components/schemas/KafkaRoleBindingStatusResponse'
+          nullable: true
+      required:
+        - spec
+
+    KafkaRoleBindingSpecResponse:
+      type: object
+      description: |-
+        Параметры привязки роли.
+        Задайте одно из двух полей, либо `topicId`, либо `topicPrefix`. Запрос с обоими полями или без них сервис отклонит
+      properties:
+        userId:
+          type: string
+          description: |-
+            Пользователь, которому назначается роль
+          
+            Строка в форматах:
+              Полный формат:
+                - "mkafka/projects/{project}/clusters/{cluster}/users/{user}"
+              Сокращенные форматы:
+                - "projects/{project}/clusters/{cluster}/users/{user}"
+                - "clusters/{cluster}/users/{user}"
+                - "users/{user}"
+                - "{user}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          
+            Примеры:
+              - "mkafka/projects/myProject/clusters/myCluster/users/myUser"
+              - "projects/myProject/clusters/myCluster/users/myUser"
+              - "clusters/myCluster/users/myUser"
+              - "users/myUser"
+              - "myUser"
+        topicId:
+          type: string
+          description: |-
+            Топик, на который назначается роль
+          
+            Строка в форматах:
+              Полный формат:
+                - "mkafka/projects/{project}/clusters/{cluster}/topics/{topic}"
+              Сокращенные форматы:
+                - "projects/{project}/clusters/{cluster}/topics/{topic}"
+                - "clusters/{cluster}/topics/{topic}"
+                - "topics/{topic}"
+                - "{topic}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          
+            Примеры:
+              - "mkafka/projects/myProject/clusters/myCluster/topics/myTopic"
+              - "projects/myProject/clusters/myCluster/topics/myTopic"
+              - "clusters/myCluster/topics/myTopic"
+              - "topics/myTopic"
+              - "myTopic"
+        topicPrefix:
+          type: string
+          description: |-
+            Префикс имен топиков, на которые назначается роль. Роль действует и на топики, которые появятся после создания привязки
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+        role:
+          $ref: '#/components/schemas/KafkaRoleBindingRole'
+          description: |-
+            Роль, которую привязка назначает пользователю.
+            - `ADMIN`: чтение, запись и просмотр конфигурации топиков. Создавать, изменять и удалять топики роль не позволяет, для этого используйте ресурс топиков. Если роль глобальная, это `CLUSTER_ADMIN` из `spec.roles` пользователя, и она действует на весь кластер.
+            - `PRODUCER`: запись в топики.
+            - `CONSUMER`: чтение топиков.
+            - `SCHEMA_REGISTRY_ADMIN`, `SCHEMA_REGISTRY_WRITER`, `SCHEMA_REGISTRY_READER`: роли Schema Registry. Они бывают только глобальными, назначить их через привязку роли нельзя, задавайте их в `spec.roles` пользователя
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+      required:
+        - userId
+        - role
+
+    KafkaRoleBindingStatusResponse:
+      $ref: '#/components/schemas/ResourceStatusResponse'
+
+    KafkaRoleBindingRequest:
+      type: object
+      description: |-
+        Привязка роли назначает пользователю роль на один топик или на группу топиков с общим префиксом.
+        Для глобальных ролей из `spec.roles` пользователя, которые действуют на весь кластер, сервис сам создает привязки ролей. У таких привязок не заданы ни `topicId`, ни `topicPrefix`, а создать, изменить или удалить их через этот ресурс нельзя
+      properties:
+        metadata:
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/TypedResourceMetadataRequest'
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/KafkaRoleBindingSpecRequest'
+          description: |-
+            Параметры привязки роли.
+            Задайте одно из двух полей, либо `topicId`, либо `topicPrefix`. Запрос с обоими полями или без них сервис отклонит
+          
+            Обязательно для заполнения при создании ресурса
+
+    KafkaRoleBindingSpecRequest:
+      type: object
+      description: |-
+        Параметры привязки роли.
+        Задайте одно из двух полей, либо `topicId`, либо `topicPrefix`. Запрос с обоими полями или без них сервис отклонит
+      properties:
+        userId:
+          type: string
+          description: |-
+            Пользователь, которому назначается роль
+          
+            Строка в форматах:
+              Полный формат:
+                - "mkafka/projects/{project}/clusters/{cluster}/users/{user}"
+              Сокращенные форматы:
+                - "projects/{project}/clusters/{cluster}/users/{user}"
+                - "clusters/{cluster}/users/{user}"
+                - "users/{user}"
+                - "{user}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          
+            Примеры:
+              - "mkafka/projects/myProject/clusters/myCluster/users/myUser"
+              - "projects/myProject/clusters/myCluster/users/myUser"
+              - "clusters/myCluster/users/myUser"
+              - "users/myUser"
+              - "myUser"
+        topicId:
+          type: string
+          description: |-
+            Топик, на который назначается роль
+          
+            Строка в форматах:
+              Полный формат:
+                - "mkafka/projects/{project}/clusters/{cluster}/topics/{topic}"
+              Сокращенные форматы:
+                - "projects/{project}/clusters/{cluster}/topics/{topic}"
+                - "clusters/{cluster}/topics/{topic}"
+                - "topics/{topic}"
+                - "{topic}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          
+            Примеры:
+              - "mkafka/projects/myProject/clusters/myCluster/topics/myTopic"
+              - "projects/myProject/clusters/myCluster/topics/myTopic"
+              - "clusters/myCluster/topics/myTopic"
+              - "topics/myTopic"
+              - "myTopic"
+        topicPrefix:
+          type: string
+          description: |-
+            Префикс имен топиков, на которые назначается роль. Роль действует и на топики, которые появятся после создания привязки
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+        role:
+          $ref: '#/components/schemas/KafkaRoleBindingRole'
+          description: |-
+            Роль, которую привязка назначает пользователю.
+            - `ADMIN`: чтение, запись и просмотр конфигурации топиков. Создавать, изменять и удалять топики роль не позволяет, для этого используйте ресурс топиков. Если роль глобальная, это `CLUSTER_ADMIN` из `spec.roles` пользователя, и она действует на весь кластер.
+            - `PRODUCER`: запись в топики.
+            - `CONSUMER`: чтение топиков.
+            - `SCHEMA_REGISTRY_ADMIN`, `SCHEMA_REGISTRY_WRITER`, `SCHEMA_REGISTRY_READER`: роли Schema Registry. Они бывают только глобальными, назначить их через привязку роли нельзя, задавайте их в `spec.roles` пользователя
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
 
     KafkaConnectorPageResponse:
       type: object
@@ -3068,6 +3559,16 @@ components:
       style: simple
       schema:
         type: string
+
+    path_roleBinding:
+      name: roleBinding
+      in: path
+      required: true
+      description: Имя привязки роли.
+      style: simple
+      schema:
+        type: string
+        pattern: ^[a-zA-Z0-9_][a-zA-Z0-9_$-]*$
 
     path_topic:
       name: topic

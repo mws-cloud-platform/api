@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Content Delivery Network (CDN)
   description: Публичная спецификация сервиса Content Delivery Network (CDN)
 
@@ -110,7 +110,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CdnResourceResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 412, 500
           content:
             application/json:
               schema:
@@ -156,7 +156,7 @@ paths:
         "204":
           description: Ресурс удалён
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
           content:
             application/json:
               schema:
@@ -441,6 +441,7 @@ components:
           description: Список источников контента
           items:
             $ref: '#/components/schemas/CdnResourceOriginResponse'
+          nullable: true
         active:
           type: boolean
           description: Ресурс CDN активен/остановлен
@@ -482,6 +483,11 @@ components:
         http3:
           type: boolean
           description: Включить HTTP/3
+        hsts:
+          allOf:
+            - $ref: '#/components/schemas/HstsResponse'
+          description: Политика HSTS — заголовок Strict-Transport-Security в ответах по HTTPS (если не задано — заголовок не отправляется, заголовок от источника передается без изменений)
+          nullable: true
         shielding:
           type: boolean
           description: Включить shielding
@@ -500,7 +506,6 @@ components:
           description: Конфигурация доставки логов доступа (access logs)
           nullable: true
       required:
-        - origins
         - forceHttps
         - http3
         - options
@@ -521,12 +526,48 @@ components:
       properties:
         externalUrl:
           type: string
-          description: URL и порт (опционально) внешнего источника
+          description: |-
+            URL и порт (опционально) внешнего источника
+          
+            Примеры:
+              - "http://mysite.com"
+              - "https://123.124.125.126"
+              - "http://static.mysite.com:445"
+          example: http://mysite.com
         backup:
           type: boolean
           description: Использовать источник как бэкап (будет задействован только в случае если "основные" источники недоступны)
       required:
         - externalUrl
+
+    HstsResponse:
+      type: object
+      description: Политика HTTP Strict Transport Security (RFC 6797). CDN отдает заголовок Strict-Transport-Security только в ответах по HTTPS, заголовок от источника при этом не передается
+      properties:
+        maxAge:
+          type: string
+          description: |-
+            Срок принудительного использования HTTPS (max-age). Передача 0s сбрасывает политику в браузере
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+      required:
+        - maxAge
 
     OptionsResponse:
       type: object
@@ -534,7 +575,7 @@ components:
       properties:
         ignoreSetCookie:
           $ref: '#/components/schemas/IgnoreSetCookieOption'
-          description: Игнорировать значение заголовка Set-Cookie. При выключенной опции файл с разными значениями заголовка Set-Cookie интерпретируется как разные файлы
+          description: Игнорировать значение заголовка `Set-Cookie`. При выключенной опции файл с разными значениями заголовка `Set-Cookie` интерпретируется как разные файлы
         clientCaching:
           allOf:
             - $ref: '#/components/schemas/ClientCachingOptionResponse'
@@ -578,12 +619,22 @@ components:
           description: Исключить заголовки в ответе от источника контента клиенту
           items:
             type: string
+            description: |-
+              Примеры:
+                - "Content-Type"
+                - "Content-Encoding"
+            example: Content-Type
           nullable: true
         removeRequestHeaders:
           type: array
           description: Исключить заголовки в запросе от клиента к источнику контента
           items:
             type: string
+            description: |-
+              Примеры:
+                - "Accept-Encoding"
+                - "Accept-Language"
+            example: Accept-Encoding
           nullable: true
         hostHeader:
           $ref: '#/components/schemas/HostHeaderOptionResponse'
@@ -601,7 +652,7 @@ components:
         domainNameAccessPolicy:
           allOf:
             - $ref: '#/components/schemas/DomainNameAccessPolicyOptionResponse'
-          description: Доступ к контенту по домену (если не задано - контент доступен для клиентов с любым значением заголовка Referer)
+          description: Доступ к контенту по домену (если не задано - контент доступен для клиентов с любым значением заголовка `Referer`)
           nullable: true
         sniHost:
           allOf:
@@ -617,16 +668,16 @@ components:
 
     IgnoreSetCookieOption:
       type: boolean
-      description: Игнорировать значение заголовка Set-Cookie. При выключенной опции файл с разными значениями заголовка Set-Cookie интерпретируется как разные файлы
+      description: Игнорировать значение заголовка `Set-Cookie`. При выключенной опции файл с разными значениями заголовка `Set-Cookie` интерпретируется как разные файлы
 
     ClientCachingOptionResponse:
       type: object
-      description: Настройка кеширования контента на стороне клиента (заголовок Cache-Control)
+      description: Настройка кеширования контента на стороне клиента (заголовок `Cache-Control`)
       properties:
         maxAge:
           type: string
           description: |-
-            Клиент получает ответ с заголовком Cache-Control, где значение инструкции max-age соответствует указанному значению
+            Клиент получает ответ с заголовком `Cache-Control`, где значение инструкции max-age соответствует указанному значению
           
             Поддерживаются следующие форматы:
               - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
@@ -648,13 +699,13 @@ components:
           nullable: true
         drop:
           type: boolean
-          description: Заголовок Cache-Control не передается
+          description: Заголовок `Cache-Control` не передается
         forward:
           type: boolean
-          description: Заголовок "Cache-Control" пересылается от источника к клиенту без изменений
+          description: Заголовок `Cache-Control` пересылается от источника к клиенту без изменений
         useResourceOption:
           type: boolean
-          description: Клиент получает ответ с заголовком Cache-Control, где значение инструкции max-age соответствует настройкам кеширования ресурса CDN
+          description: Клиент получает ответ с заголовком `Cache-Control`, где значение инструкции max-age соответствует настройкам кеширования ресурса CDN
 
     CdnCachingOptionResponse:
       type: object
@@ -863,23 +914,23 @@ components:
 
     CorsOptionResponse:
       type: object
-      description: Настройка работы с CORS. Определяет значение заголовка Access-Control-Allow-Origin. Если не задано - CORS выключен
+      description: Настройка работы с CORS. Определяет значение заголовка `Access-Control-Allow-Origin`. Если не задано - CORS выключен
       properties:
         domains:
           type: array
-          description: Разрешить CORS-запросы для доменов из списка. В заголовке Access-Control-Allow-Origin ответа будет значение заголовка Origin из запроса
+          description: 'Разрешить CORS-запросы для доменов из списка. В заголовке `Access-Control-Allow-Origin` ответа будет значение заголовка `Origin` из запроса. Элемент списка — `example.com` (сам домен), `*.example.com` (поддомены любой вложенности без самого домена) или `.example.com` (поддомены любой вложенности и сам домен). При необходимости указать порт это можно сделать через двоеточие: `example.com:8443`'
           items:
             type: string
           nullable: true
         all:
           type: boolean
-          description: Разрешить CORS-запросы для всех доменов. В заголовке Access-Control-Allow-Origin ответа будет значение "*"
+          description: Разрешить CORS-запросы для всех доменов. В заголовке `Access-Control-Allow-Origin` ответа будет значение `*`
         origin:
           type: boolean
-          description: Разрешить CORS-запросы для всех доменов. В заголовке Access-Control-Allow-Origin ответа будет значение заголовка Origin из запроса
+          description: Разрешить CORS-запросы для всех доменов. В заголовке `Access-Control-Allow-Origin` ответа будет значение заголовка `Origin` из запроса
         disabled:
           type: boolean
-          description: CORS выключен. Заголовок Access-Control-Allow-Origin не передается
+          description: CORS выключен. Заголовок `Access-Control-Allow-Origin` не передается
 
     HostHeaderOptionResponse:
       type: object
@@ -899,13 +950,13 @@ components:
       properties:
         allow:
           type: array
-          description: Список кодов стран в формате ISO 3166-1 alpha-2. Для указанных стран доступ к контенту разрешен, для остальных - запрещен
+          description: Список кодов стран в формате `ISO 3166-1 alpha-2`. Для указанных стран доступ к контенту разрешен, для остальных - запрещен
           items:
             type: string
           nullable: true
         deny:
           type: array
-          description: Список кодов стран в формате ISO 3166-1 alpha-2. Для указанных стран доступ к контенту запрещен, для остальных - разрешен
+          description: Список кодов стран в формате `ISO 3166-1 alpha-2`. Для указанных стран доступ к контенту запрещен, для остальных - разрешен
           items:
             type: string
           nullable: true
@@ -919,29 +970,53 @@ components:
           description: Список диапазонов IP-адресов в нотации CIDR. Для указанных диапазонов IP-адресов доступ к контенту разрешен, для остальных - запрещен
           items:
             type: string
+            description: |-
+              Примеры:
+                - "203.0.13.0/20"
+                - "203.0.13.0"
+                - "2a03:d000:2980:7::8/128"
+                - "2a03:d000:2980:7::8"
+            example: 203.0.13.0/20
           nullable: true
         deny:
           type: array
           description: Список диапазонов IP-адресов в нотации CIDR. Для указанных диапазонов IP-адресов доступ к контенту запрещен, для остальных - разрешен
           items:
             type: string
+            description: |-
+              Примеры:
+                - "203.0.13.0/20"
+                - "203.0.13.0"
+                - "2a03:d000:2980:7::8/128"
+                - "2a03:d000:2980:7::8"
+            example: 203.0.13.0/20
           nullable: true
 
     DomainNameAccessPolicyOptionResponse:
       type: object
-      description: Политика доступа к контенту по доменному имени из значения заголовка Referer. Если политика доступа не задана, то контент доступен для запросов с любых доменов
+      description: Политика доступа к контенту по доменному имени из значения заголовка `Referer`. Если политика доступа не задана, то контент доступен для запросов с любых доменов
       properties:
         allow:
           type: array
           description: Список доменных имен (поддерживаются маски). Для указанных доменных имен доступ к контенту разрешен, для остальных - запрещен
           items:
             type: string
+            description: |-
+              Примеры:
+                - "example.com"
+                - "*.example.com"
+            example: example.com
           nullable: true
         deny:
           type: array
           description: Список доменных имен (поддерживаются маски). Для указанных доменных имен доступ к контенту запрещен, для остальных - разрешен
           items:
             type: string
+            description: |-
+              Примеры:
+                - "example.com"
+                - "*.example.com"
+            example: example.com
           nullable: true
 
     SniHostOptionResponse:
@@ -970,14 +1045,21 @@ components:
           description: Описание набора опций
         locationPattern:
           type: string
-          description: Регулярное выражение, описывающее путь к контенту
+          description: |-
+            Регулярное выражение, описывающее путь к контенту
+          
+            Примеры:
+              - "^/images/.*$"
+              - "/images/.*"
+              - "^/.*\\\\.(png||jpg)$"
+          example: ^/images/.*$
         ignoreSetCookie:
           $ref: '#/components/schemas/IgnoreSetCookieOption'
-          description: Игнорировать значение заголовка Set-Cookie. При выключенной опции файл с разными значениями заголовка Set-Cookie интерпретируется как разные файлы
+          description: Игнорировать значение заголовка `Set-Cookie`. При выключенной опции файл с разными значениями заголовка `Set-Cookie` интерпретируется как разные файлы
         clientCaching:
           allOf:
             - $ref: '#/components/schemas/ClientCachingOptionResponse'
-          description: Настройка кеширования контента на стороне клиента (заголовок Cache-Control)
+          description: Настройка кеширования контента на стороне клиента (заголовок `Cache-Control`)
           nullable: true
         cdnCaching:
           allOf:
@@ -1015,19 +1097,29 @@ components:
         cors:
           allOf:
             - $ref: '#/components/schemas/CorsOptionResponse'
-          description: Настройка работы с CORS. Определяет значение заголовка Access-Control-Allow-Origin. Если не задано - CORS выключен
+          description: Настройка работы с CORS. Определяет значение заголовка `Access-Control-Allow-Origin`. Если не задано - CORS выключен
           nullable: true
         removeResponseHeaders:
           type: array
           description: Исключить заголовки в ответе от источника контента клиенту
           items:
             type: string
+            description: |-
+              Примеры:
+                - "Content-Type"
+                - "Content-Encoding"
+            example: Content-Type
           nullable: true
         removeRequestHeaders:
           type: array
           description: Исключить заголовки в запросе от клиента к источнику контента
           items:
             type: string
+            description: |-
+              Примеры:
+                - "Accept-Encoding"
+                - "Accept-Language"
+            example: Accept-Encoding
           nullable: true
         hostHeader:
           allOf:
@@ -1047,7 +1139,7 @@ components:
         domainNameAccessPolicy:
           allOf:
             - $ref: '#/components/schemas/DomainNameAccessPolicyOptionResponse'
-          description: Политика доступа к контенту по доменному имени из значения заголовка Referer. Если политика доступа не задана, то контент доступен для запросов с любых доменов
+          description: Политика доступа к контенту по доменному имени из значения заголовка `Referer`. Если политика доступа не задана, то контент доступен для запросов с любых доменов
           nullable: true
         sniHost:
           allOf:
@@ -1177,10 +1269,9 @@ components:
             Список источников контента
           
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
-          
-            Обязательно для заполнения при создании ресурса
           items:
             $ref: '#/components/schemas/CdnResourceOriginRequest'
+          nullable: true
         active:
           type: boolean
           description: Ресурс CDN активен/остановлен
@@ -1234,6 +1325,11 @@ components:
             Включить HTTP/3
           
             Обязательно для заполнения при создании ресурса
+        hsts:
+          allOf:
+            - $ref: '#/components/schemas/HstsRequest'
+          description: Политика HSTS — заголовок Strict-Transport-Security в ответах по HTTPS (если не задано — заголовок не отправляется, заголовок от источника передается без изменений)
+          nullable: true
         shielding:
           type: boolean
           description: Включить shielding
@@ -1278,9 +1374,44 @@ components:
             URL и порт (опционально) внешнего источника
           
             Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "http://mysite.com"
+              - "https://123.124.125.126"
+              - "http://static.mysite.com:445"
+          example: http://mysite.com
         backup:
           type: boolean
           description: Использовать источник как бэкап (будет задействован только в случае если "основные" источники недоступны)
+
+    HstsRequest:
+      type: object
+      description: Политика HTTP Strict Transport Security (RFC 6797). CDN отдает заголовок Strict-Transport-Security только в ответах по HTTPS, заголовок от источника при этом не передается
+      properties:
+        maxAge:
+          type: string
+          description: |-
+            Срок принудительного использования HTTPS (max-age). Передача 0s сбрасывает политику в браузере
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
 
     OptionsRequest:
       type: object
@@ -1288,7 +1419,7 @@ components:
       properties:
         ignoreSetCookie:
           $ref: '#/components/schemas/IgnoreSetCookieOption'
-          description: Игнорировать значение заголовка Set-Cookie. При выключенной опции файл с разными значениями заголовка Set-Cookie интерпретируется как разные файлы
+          description: Игнорировать значение заголовка `Set-Cookie`. При выключенной опции файл с разными значениями заголовка `Set-Cookie` интерпретируется как разные файлы
         clientCaching:
           allOf:
             - $ref: '#/components/schemas/ClientCachingOptionRequest'
@@ -1344,6 +1475,11 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+            description: |-
+              Примеры:
+                - "Content-Type"
+                - "Content-Encoding"
+            example: Content-Type
           nullable: true
         removeRequestHeaders:
           type: array
@@ -1353,6 +1489,11 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+            description: |-
+              Примеры:
+                - "Accept-Encoding"
+                - "Accept-Language"
+            example: Accept-Encoding
           nullable: true
         hostHeader:
           $ref: '#/components/schemas/HostHeaderOptionRequest'
@@ -1373,7 +1514,7 @@ components:
         domainNameAccessPolicy:
           allOf:
             - $ref: '#/components/schemas/DomainNameAccessPolicyOptionRequest'
-          description: Доступ к контенту по домену (если не задано - контент доступен для клиентов с любым значением заголовка Referer)
+          description: Доступ к контенту по домену (если не задано - контент доступен для клиентов с любым значением заголовка `Referer`)
           nullable: true
         sniHost:
           allOf:
@@ -1386,12 +1527,12 @@ components:
 
     ClientCachingOptionRequest:
       type: object
-      description: Настройка кеширования контента на стороне клиента (заголовок Cache-Control)
+      description: Настройка кеширования контента на стороне клиента (заголовок `Cache-Control`)
       properties:
         maxAge:
           type: string
           description: |-
-            Клиент получает ответ с заголовком Cache-Control, где значение инструкции max-age соответствует указанному значению
+            Клиент получает ответ с заголовком `Cache-Control`, где значение инструкции max-age соответствует указанному значению
           
             Поддерживаются следующие форматы:
               - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
@@ -1413,13 +1554,13 @@ components:
           nullable: true
         drop:
           type: boolean
-          description: Заголовок Cache-Control не передается
+          description: Заголовок `Cache-Control` не передается
         forward:
           type: boolean
-          description: Заголовок "Cache-Control" пересылается от источника к клиенту без изменений
+          description: Заголовок `Cache-Control` пересылается от источника к клиенту без изменений
         useResourceOption:
           type: boolean
-          description: Клиент получает ответ с заголовком Cache-Control, где значение инструкции max-age соответствует настройкам кеширования ресурса CDN
+          description: Клиент получает ответ с заголовком `Cache-Control`, где значение инструкции max-age соответствует настройкам кеширования ресурса CDN
 
     CdnCachingOptionRequest:
       type: object
@@ -1648,12 +1789,12 @@ components:
 
     CorsOptionRequest:
       type: object
-      description: Настройка работы с CORS. Определяет значение заголовка Access-Control-Allow-Origin. Если не задано - CORS выключен
+      description: Настройка работы с CORS. Определяет значение заголовка `Access-Control-Allow-Origin`. Если не задано - CORS выключен
       properties:
         domains:
           type: array
           description: |-
-            Разрешить CORS-запросы для доменов из списка. В заголовке Access-Control-Allow-Origin ответа будет значение заголовка Origin из запроса
+            Разрешить CORS-запросы для доменов из списка. В заголовке `Access-Control-Allow-Origin` ответа будет значение заголовка `Origin` из запроса. Элемент списка — `example.com` (сам домен), `*.example.com` (поддомены любой вложенности без самого домена) или `.example.com` (поддомены любой вложенности и сам домен). При необходимости указать порт это можно сделать через двоеточие: `example.com:8443`
           
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
@@ -1661,13 +1802,13 @@ components:
           nullable: true
         all:
           type: boolean
-          description: Разрешить CORS-запросы для всех доменов. В заголовке Access-Control-Allow-Origin ответа будет значение "*"
+          description: Разрешить CORS-запросы для всех доменов. В заголовке `Access-Control-Allow-Origin` ответа будет значение `*`
         origin:
           type: boolean
-          description: Разрешить CORS-запросы для всех доменов. В заголовке Access-Control-Allow-Origin ответа будет значение заголовка Origin из запроса
+          description: Разрешить CORS-запросы для всех доменов. В заголовке `Access-Control-Allow-Origin` ответа будет значение заголовка `Origin` из запроса
         disabled:
           type: boolean
-          description: CORS выключен. Заголовок Access-Control-Allow-Origin не передается
+          description: CORS выключен. Заголовок `Access-Control-Allow-Origin` не передается
 
     HostHeaderOptionRequest:
       type: object
@@ -1688,7 +1829,7 @@ components:
         allow:
           type: array
           description: |-
-            Список кодов стран в формате ISO 3166-1 alpha-2. Для указанных стран доступ к контенту разрешен, для остальных - запрещен
+            Список кодов стран в формате `ISO 3166-1 alpha-2`. Для указанных стран доступ к контенту разрешен, для остальных - запрещен
           
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
@@ -1697,7 +1838,7 @@ components:
         deny:
           type: array
           description: |-
-            Список кодов стран в формате ISO 3166-1 alpha-2. Для указанных стран доступ к контенту запрещен, для остальных - разрешен
+            Список кодов стран в формате `ISO 3166-1 alpha-2`. Для указанных стран доступ к контенту запрещен, для остальных - разрешен
           
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
@@ -1716,6 +1857,13 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+            description: |-
+              Примеры:
+                - "203.0.13.0/20"
+                - "203.0.13.0"
+                - "2a03:d000:2980:7::8/128"
+                - "2a03:d000:2980:7::8"
+            example: 203.0.13.0/20
           nullable: true
         deny:
           type: array
@@ -1725,11 +1873,18 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+            description: |-
+              Примеры:
+                - "203.0.13.0/20"
+                - "203.0.13.0"
+                - "2a03:d000:2980:7::8/128"
+                - "2a03:d000:2980:7::8"
+            example: 203.0.13.0/20
           nullable: true
 
     DomainNameAccessPolicyOptionRequest:
       type: object
-      description: Политика доступа к контенту по доменному имени из значения заголовка Referer. Если политика доступа не задана, то контент доступен для запросов с любых доменов
+      description: Политика доступа к контенту по доменному имени из значения заголовка `Referer`. Если политика доступа не задана, то контент доступен для запросов с любых доменов
       properties:
         allow:
           type: array
@@ -1739,6 +1894,11 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+            description: |-
+              Примеры:
+                - "example.com"
+                - "*.example.com"
+            example: example.com
           nullable: true
         deny:
           type: array
@@ -1748,6 +1908,11 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+            description: |-
+              Примеры:
+                - "example.com"
+                - "*.example.com"
+            example: example.com
           nullable: true
 
     SniHostOptionRequest:
@@ -1779,13 +1944,19 @@ components:
             Регулярное выражение, описывающее путь к контенту
           
             Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "^/images/.*$"
+              - "/images/.*"
+              - "^/.*\\\\.(png||jpg)$"
+          example: ^/images/.*$
         ignoreSetCookie:
           $ref: '#/components/schemas/IgnoreSetCookieOption'
-          description: Игнорировать значение заголовка Set-Cookie. При выключенной опции файл с разными значениями заголовка Set-Cookie интерпретируется как разные файлы
+          description: Игнорировать значение заголовка `Set-Cookie`. При выключенной опции файл с разными значениями заголовка `Set-Cookie` интерпретируется как разные файлы
         clientCaching:
           allOf:
             - $ref: '#/components/schemas/ClientCachingOptionRequest'
-          description: Настройка кеширования контента на стороне клиента (заголовок Cache-Control)
+          description: Настройка кеширования контента на стороне клиента (заголовок `Cache-Control`)
           nullable: true
         cdnCaching:
           allOf:
@@ -1829,7 +2000,7 @@ components:
         cors:
           allOf:
             - $ref: '#/components/schemas/CorsOptionRequest'
-          description: Настройка работы с CORS. Определяет значение заголовка Access-Control-Allow-Origin. Если не задано - CORS выключен
+          description: Настройка работы с CORS. Определяет значение заголовка `Access-Control-Allow-Origin`. Если не задано - CORS выключен
           nullable: true
         removeResponseHeaders:
           type: array
@@ -1839,6 +2010,11 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+            description: |-
+              Примеры:
+                - "Content-Type"
+                - "Content-Encoding"
+            example: Content-Type
           nullable: true
         removeRequestHeaders:
           type: array
@@ -1848,6 +2024,11 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+            description: |-
+              Примеры:
+                - "Accept-Encoding"
+                - "Accept-Language"
+            example: Accept-Encoding
           nullable: true
         hostHeader:
           allOf:
@@ -1867,7 +2048,7 @@ components:
         domainNameAccessPolicy:
           allOf:
             - $ref: '#/components/schemas/DomainNameAccessPolicyOptionRequest'
-          description: Политика доступа к контенту по доменному имени из значения заголовка Referer. Если политика доступа не задана, то контент доступен для запросов с любых доменов
+          description: Политика доступа к контенту по доменному имени из значения заголовка `Referer`. Если политика доступа не задана, то контент доступен для запросов с любых доменов
           nullable: true
         sniHost:
           allOf:
@@ -2000,6 +2181,11 @@ components:
           description: Список путей к контенту. Поддерживаются маски
           items:
             type: string
+            description: |-
+              Примеры:
+                - "/directory/subdirectory/file.txt"
+                - "/directory/subdirectory/*.img"
+            example: /directory/subdirectory/file.txt
       required:
         - paths
 
@@ -2114,6 +2300,11 @@ components:
           description: Список путей к контенту. Поддерживаются маски
           items:
             type: string
+            description: |-
+              Примеры:
+                - "/directory/subdirectory/file.txt"
+                - "/directory/subdirectory/*.img"
+            example: /directory/subdirectory/file.txt
       required:
         - paths
 
@@ -2159,7 +2350,13 @@ components:
       properties:
         ipPrefix:
           type: string
-          description: IPv4- или IPv6-префикс CDN-сервера в формате CIDR
+          description: |-
+            IPv4- или IPv6-префикс CDN-сервера в формате CIDR
+          
+            Примеры:
+              - "192.168.0.1/32"
+              - "2001:db8:1234::/48"
+          example: 192.168.0.1/32
       required:
         - ipPrefix
 

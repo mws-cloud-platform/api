@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Key Management Service (KMS)
   description: Публичная спецификация сервиса Key Management Service (KMS)
 
@@ -30,6 +30,8 @@ paths:
           - `metadata.displayName`
           - `spec.usagePolicy.enabled`
           - `status.destruction.status`
+          - `status.algorithm.type`
+          - `status.algorithm.purpose`
       
         Поля, по которым можно сортировать (`orderBy`):
           - `metadata.id.name`
@@ -37,6 +39,8 @@ paths:
           - `metadata.createTime`
           - `spec.usagePolicy.enabled`
           - `status.destruction.status`
+          - `status.algorithm.type`
+          - `status.algorithm.purpose`
       operationId: ListCryptoKeys
       parameters:
         - $ref: "#/components/parameters/path_project"
@@ -104,6 +108,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CryptoKeyResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /kms/v1/projects/{project}/cryptoKeys/{key}:getPublicKey:
+    get:
+      tags:
+        - cryptoKey
+      summary: Получить публичный ключ асимметричного KMS ключа
+      description: |-
+        Возвращает публичную часть асимметричного ключа в формате PEM.
+        Если параметр `version` не указан, используется основная версия ключа
+      operationId: GetCryptoKeyPublicKey
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_key"
+        - $ref: "#/components/parameters/query_version"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CryptoKeyPublicKeyResponse'
         default:
           description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
           content:
@@ -214,6 +247,66 @@ paths:
                 $ref: '#/components/schemas/CryptoKeyResponse'
         default:
           description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /kms/v1/projects/{project}/cryptoKeys/{key}:verify:
+    post:
+      tags:
+        - keyEncryption
+      summary: Проверить подпись с использованием указанного асимметричного KMS ключа
+      operationId: Verify
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_key"
+      security:
+        - Authorization: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyRequest'
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifyResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /kms/v1/projects/{project}/cryptoKeys/{key}:sign:
+    post:
+      tags:
+        - keyEncryption
+      summary: Подписать данные с использованием указанного асимметричного KMS ключа
+      operationId: Sign
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_key"
+      security:
+        - Authorization: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignRequest'
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
           content:
             application/json:
               schema:
@@ -532,7 +625,6 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `spec.subject.user.idPath`
           - `spec.subject.serviceAccount.idPath`
-          - `spec.subject.systemServiceAccount.idPath`
           - `spec.subject.serviceAgent.idPath`
           - `spec.subject.userFederation.id.idPath`
           - `spec.subject.userFederation.context.subject`
@@ -550,6 +642,7 @@ paths:
         - $ref: "#/components/parameters/query_pageToken"
         - $ref: "#/components/parameters/query_pageSize"
         - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
       security:
         - Authorization: []
       responses:
@@ -807,12 +900,16 @@ components:
           nullable: true
         rotationPolicy:
           type: object
-          description: Параметры политики, управляющие ротацией криптографического ключа
+          description: |-
+            Параметры политики, управляющие ротацией криптографического ключа.
+            Применимо только к симметричным ключам. Для асимметричных ключей автоматическая ротация
+            не поддерживается, поэтому секция 'rotationPolicy' должна отсутствовать в запросах
+            (указание объекта или явного `null` приведёт к ошибке валидации) и никогда не возвращается
+            в ответах для асимметричных ключей
           properties:
             enabled:
               type: boolean
               description: Флаг, указывающий, включена ли автоматическая ротация для ключа
-              default: true
             rotationIntervalDays:
               type: integer
               description: Интервал в днях, через который должна выполняться ротация криптографического ключа
@@ -851,6 +948,21 @@ components:
         - "AES_128_GCM"
         - "AES_192_GCM"
         - "AES_256_GCM"
+        - "RSA_2048_ENC_OAEP_SHA_256"
+        - "RSA_3072_ENC_OAEP_SHA_256"
+        - "RSA_4096_ENC_OAEP_SHA_256"
+        - "RSA_2048_SIGN_PSS_SHA_256"
+        - "RSA_2048_SIGN_PSS_SHA_384"
+        - "RSA_2048_SIGN_PSS_SHA_512"
+        - "RSA_3072_SIGN_PSS_SHA_256"
+        - "RSA_3072_SIGN_PSS_SHA_384"
+        - "RSA_3072_SIGN_PSS_SHA_512"
+        - "RSA_4096_SIGN_PSS_SHA_256"
+        - "RSA_4096_SIGN_PSS_SHA_384"
+        - "RSA_4096_SIGN_PSS_SHA_512"
+        - "ECDSA_NIST_P256_SHA_256"
+        - "ECDSA_NIST_P384_SHA_384"
+        - "ECDSA_NIST_P521_SHA_512"
       default: AES_256_GCM
 
     CryptoKeyStatusResponse:
@@ -929,6 +1041,27 @@ components:
                   format: date-time
                   example: 2025-11-01T12:00:00Z
               nullable: true
+            algorithm:
+              type: object
+              description: |-
+                Характеристики криптографического алгоритма ключа (тип и назначение).
+                Определяются алгоритмом `spec.defaultAlgorithm` и не меняются в течение жизни ключа
+              properties:
+                type:
+                  $ref: '#/components/schemas/CryptoKeyAlgorithmType'
+                  description: |-
+                    Тип криптографического алгоритма ключа.
+                    Возможные значения:
+                    - `SYMMETRIC`: симметричный алгоритм — один секретный ключ для шифрования и расшифрования
+                    - `ASYMMETRIC`: асимметричный алгоритм — пара из открытого и закрытого ключей (public и private)
+                purpose:
+                  $ref: '#/components/schemas/CryptoKeyAlgorithmPurpose'
+                  description: |-
+                    Назначение криптографического алгоритма ключа — какие криптографические операции разрешены с ключом.
+                    Возможные значения:
+                    - `ENCRYPT_DECRYPT`: шифрование и расшифрование
+                    - `SIGN_VERIFY`: создание и проверка цифровой подписи
+              nullable: true
 
     ResourceStatusResponse:
       type: object
@@ -962,9 +1095,52 @@ components:
         - "FAILED"
         - "PROCESSING"
 
+    CryptoKeyAlgorithmType:
+      type: string
+      description: |-
+        Тип криптографического алгоритма ключа.
+        Возможные значения:
+        - `SYMMETRIC`: симметричный алгоритм — один секретный ключ для шифрования и расшифрования
+        - `ASYMMETRIC`: асимметричный алгоритм — пара из открытого и закрытого ключей (public и private)
+      enum:
+        - "SYMMETRIC"
+        - "ASYMMETRIC"
+
+    CryptoKeyAlgorithmPurpose:
+      type: string
+      description: |-
+        Назначение криптографического алгоритма ключа — какие криптографические операции разрешены с ключом.
+        Возможные значения:
+        - `ENCRYPT_DECRYPT`: шифрование и расшифрование
+        - `SIGN_VERIFY`: создание и проверка цифровой подписи
+      enum:
+        - "ENCRYPT_DECRYPT"
+        - "SIGN_VERIFY"
+
     NextPageToken:
       type: string
       description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+
+    CryptoKeyPublicKeyResponse:
+      type: object
+      description: Публичный ключ — это открытая часть асимметричного ключа, которую можно скачать. Закрытую (приватную) часть ключа нельзя скачать, она всегда остаётся только внутри контура KMS
+      properties:
+        publicKey:
+          type: string
+          description: Публичный ключ в формате PEM
+          example: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENsIcRgy0uyVuWItRQG9UNV2TbrlO
+            4fCl2a5GfHEaPocyXP4TSg/77eZEX8MJeDU0T70I9bUqHM5KyZmb7sRL2w==
+            -----END PUBLIC KEY-----
+        version:
+          type: integer
+          description: Номер версии ключа, которой соответствует публичный ключ
+          format: int32
+          example: 1
+      required:
+        - publicKey
+        - version
 
     CryptoKeyRequest:
       type: object
@@ -1033,12 +1209,16 @@ components:
           nullable: true
         rotationPolicy:
           type: object
-          description: Параметры политики, управляющие ротацией криптографического ключа
+          description: |-
+            Параметры политики, управляющие ротацией криптографического ключа.
+            Применимо только к симметричным ключам. Для асимметричных ключей автоматическая ротация
+            не поддерживается, поэтому секция 'rotationPolicy' должна отсутствовать в запросах
+            (указание объекта или явного `null` приведёт к ошибке валидации) и никогда не возвращается
+            в ответах для асимметричных ключей
           properties:
             enabled:
               type: boolean
               description: Флаг, указывающий, включена ли автоматическая ротация для ключа
-              default: true
             rotationIntervalDays:
               type: integer
               description: Интервал в днях, через который должна выполняться ротация криптографического ключа
@@ -1070,6 +1250,77 @@ components:
               - "cryptoKeyVersions/myVersion"
               - "myVersion"
           nullable: true
+
+    VerifyRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Версия криптографического ключа, используемая для проверки подписи
+          format: int32
+          example: 3
+        digest:
+          type: string
+          description: Хэш (дайджест) данных, для которых требуется проверить подпись. Передается в кодировке Base64
+          format: byte
+        signature:
+          type: string
+          description: |-
+            Подпись, которую требуется проверить. Передается в кодировке Base64
+          
+            Поле содержит чувствительные данные. Ограничьте доступ к ним
+          format: byte
+      required:
+        - signature
+
+    VerifyResponse:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Версия криптографического ключа, используемая для проверки подписи
+          format: int32
+          example: 3
+        valid:
+          type: boolean
+          description: |-
+            Результат проверки.
+            - `true` — если подпись верна для переданных данных и указанной версии ключа.
+            - `false` — если подпись неверна
+      required:
+        - version
+        - valid
+
+    SignRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Версия криптографического ключа, используемая для подписи
+          format: int32
+          example: 3
+        digest:
+          type: string
+          description: Хэш (дайджест) данных, который требуется подписать. Передается в кодировке Base64
+          format: byte
+
+    SignResponse:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: Версия криптографического ключа, используемая для подписи
+          format: int32
+          example: 3
+        signature:
+          type: string
+          description: |-
+            Полученная подпись, в кодировке Base64. Значение формируется в соответствии с RFC 8017 (PSS) для RSA и является DER-кодированной структурой согласно ANSI X9.62-2005 и RFC 3279 п.2.2.3 для ECDSA
+          
+            Поле содержит чувствительные данные. Ограничьте доступ к ним
+          format: byte
+      required:
+        - version
 
     GenerateDataKeyRequest:
       type: object
@@ -2184,4 +2435,14 @@ components:
       explode: true
       schema:
         type: boolean
+
+    query_version:
+      name: version
+      in: query
+      description: Номер версии крипто-ключа. Если не указан, используется основная версия
+      style: form
+      explode: true
+      schema:
+        type: integer
+        format: int32
 

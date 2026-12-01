@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: Virtual Private Cloud (VPC)
   description: Публичная спецификация сервиса Virtual Private Cloud (VPC)
 
@@ -220,7 +220,6 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `metadata.id.name`
           - `metadata.displayName`
-          - `spec.version`
           - `status.ipAddress`
           - `status.ready.state`
           - `status.region.region`
@@ -292,6 +291,7 @@ paths:
         - Authorization: []
       requestBody:
         description: Данные для создания или изменения внешнего IP-адреса
+        required: true
         content:
           application/json:
             schema:
@@ -586,6 +586,7 @@ paths:
         - $ref: "#/components/parameters/path_serviceEndpoint"
         - $ref: "#/components/parameters/query_updateOnly"
         - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       requestBody:
@@ -642,6 +643,7 @@ paths:
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_network"
         - $ref: "#/components/parameters/path_serviceEndpoint"
+        - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
       responses:
@@ -1266,7 +1268,6 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `metadata.id.name`
           - `metadata.displayName`
-          - `spec.version`
           - `spec.ipAddress`
           - `spec.subnet.name`
           - `status.ipAddress`
@@ -1658,9 +1659,6 @@ components:
       properties:
         mtu:
           type: integer
-          description: |-
-            Неизменяемое поле. Задается только при создании ресурса.
-            При обновлении ресурса можно передать только текущее значение
           format: int32
           default: 1500
         internetAccess:
@@ -1754,9 +1752,6 @@ components:
       properties:
         mtu:
           type: integer
-          description: |-
-            Неизменяемое поле. Задается только при создании ресурса.
-            При обновлении ресурса можно передать только текущее значение
           format: int32
           default: 1500
         internetAccess:
@@ -3631,8 +3626,7 @@ components:
           description: |-
             Диапазон количества портов, которые может использовать один клиент
           
-            Диапазон положительных чисел с единицей измерения.
-            Допустимые единицы измерения: `B`, `KB`, `MB`, `GB`, `TB`, `PB`, `EB`, `ZB`, `YB`, `RB`, `QB`. По умолчанию: `B`.
+            Диапазон величин, описывающих количество в "штуках". Величины не могут быть отрицательными. Поддерживает суффикс "K". 1-5K (штук) = 1000-5000 (штук).
             Допустимые значения — положительные целые числа и дробные числа с ненулевой целой частью.
             Значение базовой единицы измерения (число без величины) должно оставаться целым.
             Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются
@@ -3746,8 +3740,7 @@ components:
           description: |-
             Диапазон количества портов, которые может использовать один клиент
           
-            Диапазон положительных чисел с единицей измерения.
-            Допустимые единицы измерения: `B`, `KB`, `MB`, `GB`, `TB`, `PB`, `EB`, `ZB`, `YB`, `RB`, `QB`. По умолчанию: `B`.
+            Диапазон величин, описывающих количество в "штуках". Величины не могут быть отрицательными. Поддерживает суффикс "K". 1-5K (штук) = 1000-5000 (штук).
             Допустимые значения — положительные целые числа и дробные числа с ненулевой целой частью.
             Значение базовой единицы измерения (число без величины) должно оставаться целым.
             Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются
@@ -3856,8 +3849,7 @@ components:
           description: |-
             Диапазон количества портов, которые может использовать один клиент
           
-            Диапазон положительных чисел с единицей измерения.
-            Допустимые единицы измерения: `B`, `KB`, `MB`, `GB`, `TB`, `PB`, `EB`, `ZB`, `YB`, `RB`, `QB`. По умолчанию: `B`.
+            Диапазон величин, описывающих количество в "штуках". Величины не могут быть отрицательными. Поддерживает суффикс "K". 1-5K (штук) = 1000-5000 (штук).
             Допустимые значения — положительные целые числа и дробные числа с ненулевой целой частью.
             Значение базовой единицы измерения (число без величины) должно оставаться целым.
             Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются

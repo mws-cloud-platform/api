@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.9.0
+  version: 0.10.0
   title: GPT Model Hub
   description: Публичная спецификация сервиса GPT Model Hub
 
@@ -311,6 +311,40 @@ components:
           nullable: true
       required:
         - spec
+      example:
+        kind: gpt/models
+        metadata:
+          createTime: 2025-02-22T19:30:36Z
+          description: Qwen3 32B
+          displayName: qwen3-32b
+          etag: 33a64df551425fcc55e4d42a148795d9f2ck3095h
+          id: projects/mws-gpt/models/qwen3-32b
+          updateTime: 2025-02-22T19:30:36Z
+        spec:
+          capabilities:
+            chatCompletion: false
+            embedding: false
+            reasoning: false
+            toolCalling: false
+          contextWindowSize: 32768
+          deprecation:
+            inference: 2027-01-12T18:39:36Z
+          developer: mws
+          inputModalities:
+            audio: false
+            file: false
+            image: true
+            text: true
+          modalities:
+            text: true
+            vision: true
+          outputModalities:
+            audio: false
+            embedding: false
+            reranking: false
+            text: true
+            transcription: false
+          size: 32768
 
     TypedResourceMetadataResponse:
       type: object
@@ -547,6 +581,41 @@ components:
           nullable: true
       required:
         - spec
+      example:
+        kind: gpt/deployment
+        metadata:
+          createTime: 2025-02-22T19:30:36Z
+          description: Qwen3 32B
+          displayName: foo-bar-1
+          etag: 33a64df551425fcc55e4d42a148795d9f2ck3095h
+          id: gpt/projects/my-project/deployments/my-qwen3-32b
+          updateTime: 2025-02-22T19:30:36Z
+        spec:
+          isActive: true
+          model: gpt/projects/my-project/models/qwen3-32b
+        status:
+          capabilities:
+            chatCompletion: false
+            embedding: false
+            reasoning: false
+            toolCalling: false
+          contextWindowSize: 32768
+          deprecation:
+            inference: 2027-01-12T18:39:36Z
+          inputModalities:
+            audio: false
+            file: false
+            image: true
+            text: true
+          modalities:
+            text: true
+            vision: true
+          outputModalities:
+            audio: false
+            embedding: false
+            reranking: false
+            text: true
+            transcription: false
 
     DeploymentSpecResponse:
       type: object
@@ -627,6 +696,41 @@ components:
             Спецификация желаемого состояния деплоймента
           
             Обязательно для заполнения при создании ресурса
+      example:
+        kind: gpt/deployment
+        metadata:
+          createTime: 2025-02-22T19:30:36Z
+          description: Qwen3 32B
+          displayName: foo-bar-1
+          etag: 33a64df551425fcc55e4d42a148795d9f2ck3095h
+          id: gpt/projects/my-project/deployments/my-qwen3-32b
+          updateTime: 2025-02-22T19:30:36Z
+        spec:
+          isActive: true
+          model: gpt/projects/my-project/models/qwen3-32b
+        status:
+          capabilities:
+            chatCompletion: false
+            embedding: false
+            reasoning: false
+            toolCalling: false
+          contextWindowSize: 32768
+          deprecation:
+            inference: 2027-01-12T18:39:36Z
+          inputModalities:
+            audio: false
+            file: false
+            image: true
+            text: true
+          modalities:
+            text: true
+            vision: true
+          outputModalities:
+            audio: false
+            embedding: false
+            reranking: false
+            text: true
+            transcription: false
 
     TypedResourceMetadataRequest:
       type: object
