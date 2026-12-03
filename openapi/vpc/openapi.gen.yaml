@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.11.0
+  version: 0.12.0
   title: Virtual Private Cloud (VPC)
   description: Публичная спецификация сервиса Virtual Private Cloud (VPC)
 
@@ -341,6 +341,199 @@ paths:
         - $ref: "#/components/parameters/header_Idempotency-Key"
         - $ref: "#/components/parameters/path_project"
         - $ref: "#/components/parameters/path_externalAddress"
+        - $ref: "#/components/parameters/query_validateOnly"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: Пустой ответ
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /dns/v1/projects/{project}/privateDnsZones:
+    get:
+      tags:
+        - privateDnsZone
+      summary: Получить список приватных DNS-зон для данного проекта
+      description: |-
+        Операция позволяет получить список ресурсов
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `metadata.id.name`
+          - `metadata.id.network`
+          - `metadata.displayName`
+          - `status.ready.state`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `metadata.id.name`
+          - `metadata.displayName`
+          - `metadata.createTime`
+          - `status.ready.state`
+      operationId: ListPrivateDnsZonesByProjectId
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListPrivateDnsZonesResponseResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /dns/v1/projects/{project}/networks/{network}/privateDnsZones:
+    get:
+      tags:
+        - privateDnsZone
+      summary: Получить список приватных DNS-зон
+      description: |-
+        Операция позволяет получить список ресурсов
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `metadata.id.name`
+          - `metadata.displayName`
+          - `status.ready.state`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `metadata.id.name`
+          - `metadata.displayName`
+          - `metadata.createTime`
+          - `status.ready.state`
+      operationId: ListPrivateDnsZones
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListPrivateDnsZonesResponseResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /dns/v1/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}:
+    post:
+      tags:
+        - privateDnsZone
+      summary: Создать или обновить приватную DNS-зону
+      description: |-
+        Метод создает новый ресурс или обновляет существующий.
+        Поддерживается частичное обновление ресурса
+      
+        Поля, переданные в запросе, объединяются с уже существующими полями по следующим правилам:
+          - текущие значения заменяются на новые, переданные в запросе;
+          - если для поля в запросе передается значение `null`, его текущее значение удаляется. Актуально только для опциональных полей, которые могут иметь значение `null`;
+          - простые коллекции полностью перезаписывают существующие;
+          - сложные коллекции объединяются рекурсивно:
+            - элементы идентифицируются по обязательному уникальному атрибуту `name`;
+            - если элементу соответствует элемент в запросе, он обновляется по тем же правилам, что и весь ресурс;
+            - если элемент присутствует в текущем описании ресурса, но отсутствует в запросе, он удаляется;
+            - если элемент присутствует в запросе, но отсутствует в текущем описании ресурса, он создается;
+            - порядок элементов становится таким же, как в запросе.
+      
+        Тип коллекции указывается в описании соответствующего поля
+      
+        Чтобы предотвратить конфликты при конкурентном обновлении ресурса, в запросе нужно передать поле `metadata.etag`.
+        Значение `ETag` вычисляется и возвращается сервисом при каждом обновлении состояния ресурса.
+        Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
+      operationId: UpsertPrivateDnsZone
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_privateDnsZone"
+        - $ref: "#/components/parameters/query_updateOnly"
+        - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
+      security:
+        - Authorization: []
+      requestBody:
+        description: Данные для создания или изменения приватной DNS-зоны
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrivateDnsZoneRequest'
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateDnsZoneResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 409, 412, 422, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - privateDnsZone
+      summary: Получить информацию о приватной DNS-зоне
+      operationId: GetPrivateDnsZone
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_privateDnsZone"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateDnsZoneResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - privateDnsZone
+      summary: Удалить приватную DNS-зону
+      operationId: DeletePrivateDnsZone
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_privateDnsZone"
         - $ref: "#/components/parameters/query_validateOnly"
       security:
         - Authorization: []
@@ -1557,6 +1750,158 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
 
+  /dns/v1/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}/privateDnsRecords:
+    get:
+      tags:
+        - privateDnsRecord
+      summary: Получить список приватных DNS-записей
+      description: |-
+        Операция позволяет получить список ресурсов
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `metadata.id.name`
+          - `metadata.displayName`
+          - `status.ready.state`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `metadata.id.name`
+          - `metadata.displayName`
+          - `metadata.createTime`
+          - `status.ready.state`
+      operationId: ListPrivateDnsRecords
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_privateDnsZone"
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListPrivateDnsRecordsResponseResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /dns/v1/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}/privateDnsRecords/{privateDnsRecord}:
+    post:
+      tags:
+        - privateDnsRecord
+      summary: Создать или изменить приватную DNS-запись
+      description: |-
+        Метод создает новый ресурс или обновляет существующий.
+        Поддерживается частичное обновление ресурса
+      
+        Поля, переданные в запросе, объединяются с уже существующими полями по следующим правилам:
+          - текущие значения заменяются на новые, переданные в запросе;
+          - если для поля в запросе передается значение `null`, его текущее значение удаляется. Актуально только для опциональных полей, которые могут иметь значение `null`;
+          - простые коллекции полностью перезаписывают существующие;
+          - сложные коллекции объединяются рекурсивно:
+            - элементы идентифицируются по обязательному уникальному атрибуту `name`;
+            - если элементу соответствует элемент в запросе, он обновляется по тем же правилам, что и весь ресурс;
+            - если элемент присутствует в текущем описании ресурса, но отсутствует в запросе, он удаляется;
+            - если элемент присутствует в запросе, но отсутствует в текущем описании ресурса, он создается;
+            - порядок элементов становится таким же, как в запросе.
+      
+        Тип коллекции указывается в описании соответствующего поля
+      
+        Чтобы предотвратить конфликты при конкурентном обновлении ресурса, в запросе нужно передать поле `metadata.etag`.
+        Значение `ETag` вычисляется и возвращается сервисом при каждом обновлении состояния ресурса.
+        Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
+      operationId: UpsertPrivateDnsRecord
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_privateDnsZone"
+        - $ref: "#/components/parameters/path_privateDnsRecord"
+        - $ref: "#/components/parameters/query_updateOnly"
+        - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
+      security:
+        - Authorization: []
+      requestBody:
+        description: Данные для создания или изменения приватной DNS-записи
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrivateDnsRecordRequest'
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateDnsRecordResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 409, 412, 422, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - privateDnsRecord
+      summary: Получить информацию о приватной DNS-записи
+      operationId: GetPrivateDnsRecord
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_privateDnsZone"
+        - $ref: "#/components/parameters/path_privateDnsRecord"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PrivateDnsRecordResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - privateDnsRecord
+      summary: Удалить приватную DNS-запись
+      operationId: DeletePrivateDnsRecord
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_network"
+        - $ref: "#/components/parameters/path_privateDnsZone"
+        - $ref: "#/components/parameters/path_privateDnsRecord"
+        - $ref: "#/components/parameters/query_validateOnly"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: Пустой ответ
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 408, 412, 499, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
 components:
   schemas:
     ListNetworksResponseResponse:
@@ -1989,6 +2334,278 @@ components:
               - "natGateways/myNatGateway"
               - "myNatGateway"
 
+    ListPrivateDnsZonesResponseResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Приватные DNS-зоны
+          items:
+            $ref: '#/components/schemas/PrivateDnsZoneResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
+    PrivateDnsZoneResponse:
+      type: object
+      description: Приватная DNS-зона
+      properties:
+        kind:
+          type: string
+          description: Указание на тип объекта и версию
+          default: dns/v1/privateDnsZone
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
+          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/PrivateDnsZoneSpecResponse'
+          description: Спецификация приватной DNS-зоны
+        status:
+          allOf:
+            - $ref: '#/components/schemas/PrivateDnsZoneStatusResponse'
+          description: Статус приватной DNS-зоны
+          nullable: true
+      required:
+        - spec
+
+    PrivateDnsZoneSpecResponse:
+      type: object
+      description: Спецификация приватной DNS-зоны
+      properties:
+        type:
+          $ref: '#/components/schemas/PrivateDnsZoneTypeResponse'
+          description: Тип приватной DNS-зоны
+        active:
+          type: boolean
+          description: Признак активации приватной DNS-зоны
+          default: true
+      required:
+        - type
+
+    PrivateDnsZoneTypeResponse:
+      type: object
+      description: Тип приватной DNS-зоны
+      properties:
+        authority:
+          allOf:
+            - $ref: '#/components/schemas/PrivateDnsAuthorityZoneResponse'
+          description: Описание приватной DNS-зоны типа Authority
+          nullable: true
+        peered:
+          allOf:
+            - $ref: '#/components/schemas/PrivateDnsPeeredZoneResponse'
+          description: Описание приватной DNS-зоны типа Peered
+          nullable: true
+        publicResolver:
+          description: Пустой объект, обозначающий зону, использующую публичные резолверы
+
+    PrivateDnsAuthorityZoneResponse:
+      type: object
+      description: Описание приватной DNS-зоны типа Authority
+      properties:
+        soa:
+          type: object
+          description: Описание SOA-записи
+          properties:
+            minimum:
+              type: string
+              description: |-
+                TTL негативного кеширования
+              
+                Поддерживаются следующие форматы:
+                  - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+                  - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                    Величины должны следовать по убыванию единиц измерения
+                  - Число в секундах
+              
+                Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+                Регистр и пробелы игнорируются
+              
+                Примеры:
+                  - "PT1S"
+                  - "-PT4.2S"
+                  - "P1DT2H3M4S"
+                  - "42s"
+                  - "1h10m42s"
+                  - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+                  - "42"
+              example: 1m
+          required:
+            - minimum
+      required:
+        - soa
+
+    PrivateDnsPeeredZoneResponse:
+      type: object
+      description: Описание приватной DNS-зоны типа Peered
+      properties:
+        target:
+          type: string
+          description: |-
+            Ссылка на зону, с которой необходимо создать пиринг
+          
+            Строка в форматах:
+              Полный формат:
+                - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "privateDnsZones/{privateDnsZone}"
+                - "{privateDnsZone}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "privateDnsZones/myPrivateDnsZone"
+              - "myPrivateDnsZone"
+      required:
+        - target
+
+    PrivateDnsZoneStatusResponse:
+      type: object
+      description: Статус приватной DNS-зоны
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            domainName:
+              type: string
+              description: Доменное имя зоны (совпадает с именем ресурса)
+              example: test-private-zone.com.
+            type:
+              allOf:
+                - $ref: '#/components/schemas/PrivateDnsZoneTypeResponse'
+              description: Тип приватной DNS-зоны
+              nullable: true
+            active:
+              type: boolean
+              description: Признак активации приватной DNS-зоны
+          required:
+            - domainName
+
+    PrivateDnsZoneRequest:
+      type: object
+      description: Приватная DNS-зона
+      properties:
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataRequest'
+          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/PrivateDnsZoneSpecRequest'
+          description: |-
+            Спецификация приватной DNS-зоны
+          
+            Обязательно для заполнения при создании ресурса
+
+    PrivateDnsZoneSpecRequest:
+      type: object
+      description: Спецификация приватной DNS-зоны
+      properties:
+        type:
+          $ref: '#/components/schemas/PrivateDnsZoneTypeRequest'
+          description: |-
+            Тип приватной DNS-зоны
+          
+            Обязательно для заполнения при создании ресурса
+        active:
+          type: boolean
+          description: Признак активации приватной DNS-зоны
+          default: true
+
+    PrivateDnsZoneTypeRequest:
+      type: object
+      description: Тип приватной DNS-зоны
+      properties:
+        authority:
+          allOf:
+            - $ref: '#/components/schemas/PrivateDnsAuthorityZoneRequest'
+          description: Описание приватной DNS-зоны типа Authority
+          nullable: true
+        peered:
+          allOf:
+            - $ref: '#/components/schemas/PrivateDnsPeeredZoneRequest'
+          description: Описание приватной DNS-зоны типа Peered
+          nullable: true
+        publicResolver:
+          description: Пустой объект, обозначающий зону, использующую публичные резолверы
+
+    PrivateDnsAuthorityZoneRequest:
+      type: object
+      description: Описание приватной DNS-зоны типа Authority
+      properties:
+        soa:
+          type: object
+          description: |-
+            Описание SOA-записи
+          
+            Обязательно для заполнения при создании ресурса
+          properties:
+            minimum:
+              type: string
+              description: |-
+                TTL негативного кеширования
+              
+                Поддерживаются следующие форматы:
+                  - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+                  - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                    Величины должны следовать по убыванию единиц измерения
+                  - Число в секундах
+              
+                Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+                Регистр и пробелы игнорируются
+              
+                Обязательно для заполнения при создании ресурса
+              
+                Примеры:
+                  - "PT1S"
+                  - "-PT4.2S"
+                  - "P1DT2H3M4S"
+                  - "42s"
+                  - "1h10m42s"
+                  - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+                  - "42"
+              example: 1m
+
+    PrivateDnsPeeredZoneRequest:
+      type: object
+      description: Описание приватной DNS-зоны типа Peered
+      properties:
+        target:
+          type: string
+          description: |-
+            Ссылка на зону, с которой необходимо создать пиринг
+          
+            Строка в форматах:
+              Полный формат:
+                - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "privateDnsZones/{privateDnsZone}"
+                - "{privateDnsZone}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "privateDnsZones/myPrivateDnsZone"
+              - "myPrivateDnsZone"
+
     ListSubnetsResponseResponse:
       type: object
       properties:
@@ -2260,6 +2877,11 @@ components:
             - $ref: '#/components/schemas/CloudEndpointCommonSpecResponse'
           description: Спецификация доступа к объектному хранилищу
           nullable: true
+        containerRegistry:
+          allOf:
+            - $ref: '#/components/schemas/CloudEndpointCommonSpecResponse'
+          description: Спецификация доступа к хранилищу образов
+          nullable: true
 
     CloudEndpointCommonSpecResponse:
       type: object
@@ -2355,7 +2977,7 @@ components:
         ttl:
           type: string
           description: |-
-            Продолжительность хранения DNS записи в кеше
+            Продолжительность хранения DNS-записи в кеше
           
             Поддерживаются следующие форматы:
               - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
@@ -2378,6 +3000,30 @@ components:
         ptr:
           type: boolean
           description: Создать обратную DNS-запись
+        privateDnsZone:
+          type: string
+          description: |-
+            Приватная DNS-зона, в которой находится запись
+          
+            Строка в форматах:
+              Полный формат:
+                - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "privateDnsZones/{privateDnsZone}"
+                - "{privateDnsZone}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "privateDnsZones/myPrivateDnsZone"
+              - "myPrivateDnsZone"
+          nullable: true
       required:
         - name
         - ttl
@@ -2471,6 +3117,11 @@ components:
           allOf:
             - $ref: '#/components/schemas/CloudEndpointCommonSpecRequest'
           description: Спецификация доступа к объектному хранилищу
+          nullable: true
+        containerRegistry:
+          allOf:
+            - $ref: '#/components/schemas/CloudEndpointCommonSpecRequest'
+          description: Спецификация доступа к хранилищу образов
           nullable: true
 
     CloudEndpointCommonSpecRequest:
@@ -2573,7 +3224,7 @@ components:
         ttl:
           type: string
           description: |-
-            Продолжительность хранения DNS записи в кеше
+            Продолжительность хранения DNS-записи в кеше
           
             Поддерживаются следующие форматы:
               - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
@@ -2601,6 +3252,30 @@ components:
             Создать обратную DNS-запись
           
             Обязательно для заполнения при создании ресурса
+        privateDnsZone:
+          type: string
+          description: |-
+            Приватная DNS-зона, в которой находится запись
+          
+            Строка в форматах:
+              Полный формат:
+                - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "privateDnsZones/{privateDnsZone}"
+                - "{privateDnsZone}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "privateDnsZones/myPrivateDnsZone"
+              - "myPrivateDnsZone"
+          nullable: true
 
     ListRoutesResponseResponse:
       type: object
@@ -3975,6 +4650,102 @@ components:
                   - "192.168.1.1"
                   - "2001:db8:130F::9C0:876A:130B"
               example: 192.168.1.2
+            dns:
+              type: array
+              description: Список статусов DNS внутренних IP-адресов
+              items:
+                $ref: '#/components/schemas/AddressDnsStatusResponse'
+
+    AddressDnsStatusResponse:
+      type: object
+      description: Описывает статус DNS внутреннего адреса
+      properties:
+        name:
+          type: string
+          description: DNS-имя виртуальной машины в MWS Cloud Platform
+          example: vm1dns.dev
+        ttl:
+          type: string
+          description: |-
+            Продолжительность хранения DNS-записи в кеше
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 60s
+        ptr:
+          type: boolean
+          description: Создана ли обратная DNS-запись
+        privateDnsZone:
+          type: string
+          description: |-
+            Приватная DNS-зона, в которой находится запись
+          
+            Строка в форматах:
+              Полный формат:
+                - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "privateDnsZones/{privateDnsZone}"
+                - "{privateDnsZone}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "privateDnsZones/myPrivateDnsZone"
+              - "myPrivateDnsZone"
+        dnsRecords:
+          type: array
+          description: Список созданных DNS-записей
+          items:
+            type: string
+            description: |-
+              Ссылка на ресурс
+            
+              Строка в форматах:
+                Полный формат:
+                  - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}/privateDnsRecords/{privateDnsRecord}"
+                Сокращенные форматы:
+                  - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}/privateDnsRecords/{privateDnsRecord}"
+                  - "networks/{network}/privateDnsZones/{privateDnsZone}/privateDnsRecords/{privateDnsRecord}"
+                  - "privateDnsZones/{privateDnsZone}/privateDnsRecords/{privateDnsRecord}"
+                  - "privateDnsRecords/{privateDnsRecord}"
+                  - "{privateDnsRecord}"
+            
+              Полный формат всегда корректен.
+              Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+            
+              Примеры:
+                - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone/privateDnsRecords/myPrivateDnsRecord"
+                - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone/privateDnsRecords/myPrivateDnsRecord"
+                - "networks/myNetwork/privateDnsZones/myPrivateDnsZone/privateDnsRecords/myPrivateDnsRecord"
+                - "privateDnsZones/myPrivateDnsZone/privateDnsRecords/myPrivateDnsRecord"
+                - "privateDnsRecords/myPrivateDnsRecord"
+                - "myPrivateDnsRecord"
+      required:
+        - name
+        - ttl
+        - ptr
+        - dnsRecords
 
     AddressRequest:
       type: object
@@ -4215,6 +4986,701 @@ components:
           items:
             $ref: '#/components/schemas/ResourceAddressSpecOrRefRequest'
 
+    ListPrivateDnsRecordsResponseResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Приватные DNS-записи
+          items:
+            $ref: '#/components/schemas/PrivateDnsRecordResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
+    PrivateDnsRecordResponse:
+      type: object
+      description: Приватная DNS-запись
+      properties:
+        kind:
+          type: string
+          description: Указание на тип объекта и версию
+          default: dns/v1/privateDnsRecord
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
+          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/PrivateDnsRecordSpecResponse'
+          description: Спецификация приватной DNS-записи
+        status:
+          allOf:
+            - $ref: '#/components/schemas/PrivateDnsRecordStatusResponse'
+          description: Статус приватной DNS-записи
+          nullable: true
+      required:
+        - spec
+
+    PrivateDnsRecordSpecResponse:
+      type: object
+      description: Спецификация приватной DNS-записи
+      properties:
+        name:
+          type: string
+          description: |-
+            Имя записи относительно имени зоны
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          example: www.test
+        ttl:
+          type: string
+          description: |-
+            Время жизни записи (TTL)
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 15m
+        data:
+          $ref: '#/components/schemas/PrivateDnsRecordDataResponse'
+          description: Данные приватной DNS-записи. Тип записи является неизменяемым, однако значения вложенных полей могут изменяться
+      required:
+        - name
+        - ttl
+        - data
+
+    PrivateDnsRecordDataResponse:
+      type: object
+      description: Данные приватной DNS-записи. Тип записи является неизменяемым, однако значения вложенных полей могут изменяться
+      properties:
+        a:
+          type: object
+          description: Описание A-записи
+          properties:
+            ipAddress:
+              type: string
+              description: |-
+                IPv4-адрес для A-записи
+              
+                IPv4-адрес
+              
+                Пример: "192.168.1.1"
+              example: 192.168.1.10
+          required:
+            - ipAddress
+          nullable: true
+        soa:
+          allOf:
+            - $ref: '#/components/schemas/PrivateDnsRecordSoaDataResponse'
+          description: Описание SOA-записи
+          nullable: true
+        ns:
+          type: object
+          description: Описание NS-записи
+          properties:
+            fqdn:
+              type: string
+              description: FQDN для NS-записей
+              example: ns.example.com.
+          required:
+            - fqdn
+          nullable: true
+        ptr:
+          type: object
+          description: Описание PTR-записи
+          properties:
+            fqdn:
+              type: string
+              description: FQDN для PTR-записей
+              example: vm-test.mws-vpc.c.mws.
+          required:
+            - fqdn
+          nullable: true
+        cname:
+          type: object
+          description: Описание CNAME-записи
+          properties:
+            fqdn:
+              type: string
+              description: FQDN для CNAME-записей
+              example: alias.example.com
+          required:
+            - fqdn
+          nullable: true
+        mx:
+          type: object
+          description: Описание MX-записи
+          properties:
+            priority:
+              type: integer
+              description: Приоритет MX-записи
+              format: uint16
+              example: 10
+            exchange:
+              type: string
+              description: Доменное имя почтового сервера
+              example: mail.example.com
+          required:
+            - priority
+            - exchange
+          nullable: true
+        srv:
+          type: object
+          description: Описание SRV-записи
+          properties:
+            priority:
+              type: integer
+              description: Приоритет SRV-записи
+              format: uint16
+              example: 10
+            weight:
+              type: integer
+              description: Вес SRV-записи
+              format: uint16
+              example: 5
+            port:
+              type: integer
+              description: Номер порта сервиса
+              format: uint16
+              example: 5060
+            target:
+              type: string
+              description: Доменное имя целевого хоста
+              example: sipserver.example.com
+          required:
+            - priority
+            - weight
+            - port
+            - target
+          nullable: true
+        txt:
+          type: object
+          description: Описание TXT-записи
+          properties:
+            strings:
+              type: array
+              description: Список строк TXT-записи
+              items:
+                type: string
+          required:
+            - strings
+          nullable: true
+
+    PrivateDnsRecordSoaDataResponse:
+      type: object
+      description: Описание SOA-записи
+      properties:
+        mname:
+          type: string
+          description: Доменное имя основного DNS-сервера для зоны
+          example: ns1.example.com.
+        rname:
+          type: string
+          description: Email-адрес администратора зоны (точка заменяет символ @)
+          example: hostmaster.example.com.
+        serial:
+          type: integer
+          description: Серийный номер зоны (обычно в формате YYYYMMDDNN)
+          example: 2.026011918e+09
+        refresh:
+          type: string
+          description: |-
+            Интервал обновления для вторичных серверов
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 10800s
+        retry:
+          type: string
+          description: |-
+            Интервал повторных попыток при неудачном обновлении
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 900s
+        expire:
+          type: string
+          description: |-
+            Время жизни зоны на вторичном сервере без обновлений
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 604800s
+        minimum:
+          type: string
+          description: |-
+            Минимальное время кеширования (TTL) для записей зоны
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 3600s
+      required:
+        - mname
+        - rname
+        - serial
+        - refresh
+        - retry
+        - expire
+        - minimum
+
+    PrivateDnsRecordStatusResponse:
+      type: object
+      description: Статус приватной DNS-записи
+      allOf:
+        - $ref: '#/components/schemas/ResourceStatusResponse'
+        - type: object
+          properties:
+            fqdn:
+              type: string
+              description: FQDN-имя вместе с зональной частью
+              example: www.test.example.com
+            type:
+              $ref: '#/components/schemas/PrivateDnsRecordType'
+              description: Тип приватной DNS-записи
+            ttl:
+              type: string
+              description: |-
+                Время жизни записи (TTL)
+              
+                Поддерживаются следующие форматы:
+                  - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+                  - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                    Величины должны следовать по убыванию единиц измерения
+                  - Число в секундах
+              
+                Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+                Регистр и пробелы игнорируются
+              
+                Примеры:
+                  - "PT1S"
+                  - "-PT4.2S"
+                  - "P1DT2H3M4S"
+                  - "42s"
+                  - "1h10m42s"
+                  - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+                  - "42"
+              example: 3600s
+            data:
+              allOf:
+                - $ref: '#/components/schemas/PrivateDnsRecordDataResponse'
+              description: Данные приватной DNS-записи. Тип записи является неизменяемым, однако значения вложенных полей могут изменяться
+              nullable: true
+          required:
+            - fqdn
+            - type
+
+    PrivateDnsRecordType:
+      type: string
+      description: Тип приватной DNS-записи
+      enum:
+        - "A"
+        - "SOA"
+        - "NS"
+        - "MX"
+        - "SRV"
+        - "PTR"
+        - "TXT"
+        - "CNAME"
+
+    PrivateDnsRecordRequest:
+      type: object
+      description: Приватная DNS-запись
+      properties:
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataRequest'
+          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/PrivateDnsRecordSpecRequest'
+          description: |-
+            Спецификация приватной DNS-записи
+          
+            Обязательно для заполнения при создании ресурса
+
+    PrivateDnsRecordSpecRequest:
+      type: object
+      description: Спецификация приватной DNS-записи
+      properties:
+        name:
+          type: string
+          description: |-
+            Имя записи относительно имени зоны
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          example: www.test
+        ttl:
+          type: string
+          description: |-
+            Время жизни записи (TTL)
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 15m
+        data:
+          $ref: '#/components/schemas/PrivateDnsRecordDataRequest'
+          description: |-
+            Данные приватной DNS-записи. Тип записи является неизменяемым, однако значения вложенных полей могут изменяться
+          
+            Обязательно для заполнения при создании ресурса
+
+    PrivateDnsRecordDataRequest:
+      type: object
+      description: Данные приватной DNS-записи. Тип записи является неизменяемым, однако значения вложенных полей могут изменяться
+      properties:
+        a:
+          type: object
+          description: Описание A-записи
+          properties:
+            ipAddress:
+              type: string
+              description: |-
+                IPv4-адрес для A-записи
+              
+                IPv4-адрес
+              
+                Обязательно для заполнения при создании ресурса
+              
+                Пример: "192.168.1.1"
+              example: 192.168.1.10
+          nullable: true
+        soa:
+          allOf:
+            - $ref: '#/components/schemas/PrivateDnsRecordSoaDataRequest'
+          description: Описание SOA-записи
+          nullable: true
+        ns:
+          type: object
+          description: Описание NS-записи
+          properties:
+            fqdn:
+              type: string
+              description: |-
+                FQDN для NS-записей
+              
+                Обязательно для заполнения при создании ресурса
+              example: ns.example.com.
+          nullable: true
+        ptr:
+          type: object
+          description: Описание PTR-записи
+          properties:
+            fqdn:
+              type: string
+              description: |-
+                FQDN для PTR-записей
+              
+                Обязательно для заполнения при создании ресурса
+              example: vm-test.mws-vpc.c.mws.
+          nullable: true
+        cname:
+          type: object
+          description: Описание CNAME-записи
+          properties:
+            fqdn:
+              type: string
+              description: |-
+                FQDN для CNAME-записей
+              
+                Обязательно для заполнения при создании ресурса
+              example: alias.example.com
+          nullable: true
+        mx:
+          type: object
+          description: Описание MX-записи
+          properties:
+            priority:
+              type: integer
+              description: |-
+                Приоритет MX-записи
+              
+                Обязательно для заполнения при создании ресурса
+              format: uint16
+              example: 10
+            exchange:
+              type: string
+              description: |-
+                Доменное имя почтового сервера
+              
+                Обязательно для заполнения при создании ресурса
+              example: mail.example.com
+          nullable: true
+        srv:
+          type: object
+          description: Описание SRV-записи
+          properties:
+            priority:
+              type: integer
+              description: |-
+                Приоритет SRV-записи
+              
+                Обязательно для заполнения при создании ресурса
+              format: uint16
+              example: 10
+            weight:
+              type: integer
+              description: |-
+                Вес SRV-записи
+              
+                Обязательно для заполнения при создании ресурса
+              format: uint16
+              example: 5
+            port:
+              type: integer
+              description: |-
+                Номер порта сервиса
+              
+                Обязательно для заполнения при создании ресурса
+              format: uint16
+              example: 5060
+            target:
+              type: string
+              description: |-
+                Доменное имя целевого хоста
+              
+                Обязательно для заполнения при создании ресурса
+              example: sipserver.example.com
+          nullable: true
+        txt:
+          type: object
+          description: Описание TXT-записи
+          properties:
+            strings:
+              type: array
+              description: |-
+                Список строк TXT-записи
+              
+                Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
+              
+                Обязательно для заполнения при создании ресурса
+              items:
+                type: string
+          nullable: true
+
+    PrivateDnsRecordSoaDataRequest:
+      type: object
+      description: Описание SOA-записи
+      properties:
+        mname:
+          type: string
+          description: |-
+            Доменное имя основного DNS-сервера для зоны
+          
+            Обязательно для заполнения при создании ресурса
+          example: ns1.example.com.
+        rname:
+          type: string
+          description: |-
+            Email-адрес администратора зоны (точка заменяет символ @)
+          
+            Обязательно для заполнения при создании ресурса
+          example: hostmaster.example.com.
+        serial:
+          type: integer
+          description: |-
+            Серийный номер зоны (обычно в формате YYYYMMDDNN)
+          
+            Обязательно для заполнения при создании ресурса
+          example: 2.026011918e+09
+        refresh:
+          type: string
+          description: |-
+            Интервал обновления для вторичных серверов
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 10800s
+        retry:
+          type: string
+          description: |-
+            Интервал повторных попыток при неудачном обновлении
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 900s
+        expire:
+          type: string
+          description: |-
+            Время жизни зоны на вторичном сервере без обновлений
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 604800s
+        minimum:
+          type: string
+          description: |-
+            Минимальное время кеширования (TTL) для записей зоны
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+          example: 3600s
+
     ApiError:
       type: object
       description: Описание ошибки (если HTTP-статус отличен от 2xx)
@@ -4412,6 +5878,26 @@ components:
       schema:
         type: string
         pattern: ^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$
+
+    path_privateDnsRecord:
+      name: privateDnsRecord
+      in: path
+      required: true
+      description: Имя приватной DNS-записи
+      style: simple
+      schema:
+        type: string
+        pattern: ^[a-z0-9_]([a-z0-9-_.]{0,264}[a-z0-9])?$
+
+    path_privateDnsZone:
+      name: privateDnsZone
+      in: path
+      required: true
+      description: Имя приватной DNS-зоны
+      style: simple
+      schema:
+        type: string
+        pattern: ^(?=.{2,254}$)(root|(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*(?=[a-z0-9-]*[a-z])[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)$
 
     path_project:
       name: project

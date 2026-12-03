@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.11.0
+  version: 0.12.0
   title: Network Load Balancer (NLB)
   description: Публичная спецификация сервиса Network Load Balancer (NLB)
 
@@ -442,7 +442,7 @@ components:
         ttl:
           type: string
           description: |-
-            Продолжительность хранения DNS записи в кеше
+            Продолжительность хранения DNS-записи в кеше
           
             Поддерживаются следующие форматы:
               - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
@@ -465,6 +465,30 @@ components:
         ptr:
           type: boolean
           description: Создать обратную DNS-запись
+        privateDnsZone:
+          type: string
+          description: |-
+            Приватная DNS-зона, в которой находится запись
+          
+            Строка в форматах:
+              Полный формат:
+                - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "privateDnsZones/{privateDnsZone}"
+                - "{privateDnsZone}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "privateDnsZones/myPrivateDnsZone"
+              - "myPrivateDnsZone"
+          nullable: true
       required:
         - name
         - ttl
@@ -1397,7 +1421,7 @@ components:
         ttl:
           type: string
           description: |-
-            Продолжительность хранения DNS записи в кеше
+            Продолжительность хранения DNS-записи в кеше
           
             Поддерживаются следующие форматы:
               - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
@@ -1425,6 +1449,30 @@ components:
             Создать обратную DNS-запись
           
             Обязательно для заполнения при создании ресурса
+        privateDnsZone:
+          type: string
+          description: |-
+            Приватная DNS-зона, в которой находится запись
+          
+            Строка в форматах:
+              Полный формат:
+                - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+              Сокращенные форматы:
+                - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "networks/{network}/privateDnsZones/{privateDnsZone}"
+                - "privateDnsZones/{privateDnsZone}"
+                - "{privateDnsZone}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "networks/myNetwork/privateDnsZones/myPrivateDnsZone"
+              - "privateDnsZones/myPrivateDnsZone"
+              - "myPrivateDnsZone"
+          nullable: true
 
     NlbListenerExternalRequest:
       type: object

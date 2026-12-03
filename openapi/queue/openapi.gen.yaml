@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.11.0
+  version: 0.12.0
   title: Serverless Queue
   description: Публичная спецификация сервиса Serverless Queue
 
@@ -533,9 +533,9 @@ components:
               additionalProperties:
                 type: string
               example:
-                max.message.bytes: 1048576
+                max.message.bytes: "1048576"
                 message.timestamp.type: CreateTime
-                retention.ms: 604800000
+                retention.ms: "604800000"
 
     TopicItemCommonResponse:
       type: object
@@ -573,10 +573,10 @@ components:
               example:
                 cleanup.policy: delete
                 compression.type: uncompressed
-                message.timestamp.after.max.ms: 3600000
-                message.timestamp.before.max.ms: 3600000
+                message.timestamp.after.max.ms: "3600000"
+                message.timestamp.before.max.ms: "3600000"
                 message.timestamp.type: CreateTime
-                retention.ms: 604800000
+                retention.ms: "604800000"
 
     ResourceStatusResponse:
       type: object
@@ -713,9 +713,9 @@ components:
               additionalProperties:
                 type: string
               example:
-                max.message.bytes: 1048576
+                max.message.bytes: "1048576"
                 message.timestamp.type: CreateTime
-                retention.ms: 604800000
+                retention.ms: "604800000"
 
     TopicItemCommonRequest:
       type: object

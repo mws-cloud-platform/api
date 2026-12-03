@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.11.0
+  version: 0.12.0
   title: Application Load Balancer
   description: Публичная спецификация сервиса Application Load Balancer
 
@@ -2462,19 +2462,15 @@ components:
           description: Настройки балансировки трафика между бэкендами
           properties:
             roundRobin:
-              type: object
-              description: Балансировка методом Round Robin — равномерное распределение запросов по бэкендам без учета их нагрузки
-              additionalProperties:
-                description: Значение не может равняться `null`
-              example:
-                {}
+              allOf:
+                - $ref: '#/components/schemas/RoundRobinResponse'
+              description: Балансировка методом Round Robin — запросы равномерно распределяются по бэкендам без учета их нагрузки
+              nullable: true
             leastRequest:
-              type: object
+              allOf:
+                - $ref: '#/components/schemas/LeastRequestResponse'
               description: Балансировка методом Least Request — запросы направляются на бэкенды с наименьшим количеством активных запросов
-              additionalProperties:
-                description: Значение не может равняться `null`
-              example:
-                {}
+              nullable: true
           example:
             roundRobin: {}
         retry:
@@ -2761,6 +2757,18 @@ components:
           nullable: true
       required:
         - loadBalancer
+
+    RoundRobinResponse:
+      type: object
+      description: Балансировка методом Round Robin — запросы равномерно распределяются по бэкендам без учета их нагрузки
+      example:
+        {}
+
+    LeastRequestResponse:
+      type: object
+      description: Балансировка методом Least Request — запросы направляются на бэкенды с наименьшим количеством активных запросов
+      example:
+        {}
 
     RetryTrigger:
       type: string
@@ -3170,19 +3178,15 @@ components:
             Обязательно для заполнения при создании ресурса
           properties:
             roundRobin:
-              type: object
-              description: Балансировка методом Round Robin — равномерное распределение запросов по бэкендам без учета их нагрузки
-              additionalProperties:
-                description: Значение не может равняться `null`
-              example:
-                {}
+              allOf:
+                - $ref: '#/components/schemas/RoundRobinRequest'
+              description: Балансировка методом Round Robin — запросы равномерно распределяются по бэкендам без учета их нагрузки
+              nullable: true
             leastRequest:
-              type: object
+              allOf:
+                - $ref: '#/components/schemas/LeastRequestRequest'
               description: Балансировка методом Least Request — запросы направляются на бэкенды с наименьшим количеством активных запросов
-              additionalProperties:
-                description: Значение не может равняться `null`
-              example:
-                {}
+              nullable: true
           example:
             roundRobin: {}
         retry:
@@ -3473,6 +3477,18 @@ components:
             tcp:
               connectTimeout: 10s
           nullable: true
+
+    RoundRobinRequest:
+      type: object
+      description: Балансировка методом Round Robin — запросы равномерно распределяются по бэкендам без учета их нагрузки
+      example:
+        {}
+
+    LeastRequestRequest:
+      type: object
+      description: Балансировка методом Least Request — запросы направляются на бэкенды с наименьшим количеством активных запросов
+      example:
+        {}
 
     HttpHealthCheckRequest:
       type: object

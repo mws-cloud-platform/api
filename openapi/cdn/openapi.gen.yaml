@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.11.0
+  version: 0.12.0
   title: Content Delivery Network (CDN)
   description: Публичная спецификация сервиса Content Delivery Network (CDN)
 
@@ -2271,10 +2271,11 @@ components:
               - "cdnResources/myCdnResource"
               - "myCdnResource"
         action:
-          allOf:
-            - $ref: '#/components/schemas/CacheActionSpecRequest'
+          $ref: '#/components/schemas/CacheActionSpecRequest'
           description: Тип задачи, которую необходимо совершить с кешем
-          nullable: true
+      required:
+        - resource
+        - action
 
     CacheActionSpecRequest:
       type: object

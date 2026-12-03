@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.11.0
+  version: 0.12.0
   title: Resource Manager
   description: Публичная спецификация сервиса Resource Manager
 
@@ -20,7 +20,7 @@ paths:
         - project
       summary: Получение списка доступных пользователю проектов
       description: |-
-        Листинг проектов. Авторизация управляется флагом onlyAvailableProjects. onlyAvailableProjects=false (по умолчанию) — требуется rm.project.list на организации (одна проверка прав на весь список). onlyAvailableProjects=true — per-project фильтрация через access-service :availableResources с правом rm.project.get; rm.project.list не нужен; возвращаются только проекты, на которые у subject есть rm.project.get; запрос медленнее на больших коллекциях
+        Операция позволяет получить список ресурсов
       
         Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
         Информация по использованию этих параметров находится в их описании
@@ -1669,7 +1669,6 @@ components:
     query_onlyAvailableProjects:
       name: onlyAvailableProjects
       in: query
-      description: Если true — возвращаются только проекты с пермиссией rm.project.get у subject (per-project фильтр через access-service :availableResources). Если false или не указан — требуется rm.project.list на организации.
       style: form
       explode: true
       schema:

@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.11.0
+  version: 0.12.0
   title: Certificate Manager
   description: Публичная спецификация сервиса Certificate Manager
 

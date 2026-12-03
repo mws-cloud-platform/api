@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.11.0
+  version: 0.12.0
   title: Managed PostgreSQL
   description: Публичная спецификация сервиса Managed PostgreSQL
 
@@ -295,6 +295,7 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `metadata.id.user`
           - `metadata.displayName`
+          - `spec.role`
       
         Поля, по которым можно сортировать (`orderBy`):
           - `metadata.id.user`
@@ -734,6 +735,7 @@ paths:
         Поля, по которым можно фильтровать (`filter`):
           - `metadata.id.backup`
           - `metadata.displayName`
+          - `status.backupTrigger`
           - `status.startTime`
           - `status.finishTime`
           - `status.uncompressedSize`
@@ -743,6 +745,7 @@ paths:
         Поля, по которым можно сортировать (`orderBy`):
           - `metadata.id.backup`
           - `metadata.displayName`
+          - `status.backupTrigger`
           - `status.startTime`
           - `status.finishTime`
           - `status.uncompressedSize`
