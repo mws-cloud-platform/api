@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.12.0
+  version: 0.13.0
   title: Network Load Balancer (NLB)
   description: Публичная спецификация сервиса Network Load Balancer (NLB)
 
@@ -428,6 +428,10 @@ components:
           description: Спецификация DNS для IP-адреса
           items:
             $ref: '#/components/schemas/VpcAddressDnsSpecResponse'
+          example:
+            - name: vm1dns.dev
+              ptr: true
+              ttl: 60s
           nullable: true
       required:
         - subnet
@@ -1406,6 +1410,10 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             $ref: '#/components/schemas/VpcAddressDnsSpecRequest'
+          example:
+            - name: vm1dns.dev
+              ptr: true
+              ttl: 60s
           nullable: true
 
     VpcAddressDnsSpecRequest:

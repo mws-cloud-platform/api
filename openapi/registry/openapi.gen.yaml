@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.12.0
+  version: 0.13.0
   title: Artifact Registry
   description: Публичная спецификация сервиса Artifact Registry
 
@@ -765,11 +765,22 @@ components:
               Примеры:
                 - "192.168.1.0/24"
                 - "2001:db8::/64"
+          example:
+            - 10.10.24.1/32
+            - 10.10.15.20/24
         operations:
           type: array
-          description: Список операций ограничивающих применение правила
+          description: |-
+            Список операций ограничивающих применение правила
+          
+            Примеры:
+              - [PUSH, PULL]
+              - [PULL]
           items:
             $ref: '#/components/schemas/RegistryIPFilterOperation'
+          example:
+            - PUSH
+            - PULL
       required:
         - mode
         - sourceIpCidrRanges
@@ -919,14 +930,24 @@ components:
               Примеры:
                 - "192.168.1.0/24"
                 - "2001:db8::/64"
+          example:
+            - 10.10.24.1/32
+            - 10.10.15.20/24
         operations:
           type: array
           description: |-
             Список операций ограничивающих применение правила
           
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
+          
+            Примеры:
+              - [PUSH, PULL]
+              - [PULL]
           items:
             $ref: '#/components/schemas/RegistryIPFilterOperation'
+          example:
+            - PUSH
+            - PULL
 
     RepositoryListResponse:
       type: object
@@ -1083,9 +1104,17 @@ components:
           properties:
             tags:
               type: array
-              description: Фильтр по которому будет произведен поиск образов подлежащих удалению. Значение может быть задано с использованием символа *, что будет значить любое количество любых символов. Должен быть задан tagFilter или untagged установлен в true
+              description: |-
+                Фильтр по которому будет произведен поиск образов подлежащих удалению. Значение может быть задано с использованием символа *, что будет значить любое количество любых символов. Должен быть задан tagFilter или untagged установлен в true
+              
+                Примеры:
+                  - [0.*, tmp*]
+                  - [latest]
               items:
                 type: string
+              example:
+                - 0.*
+                - tmp*
               nullable: true
             untagged:
               type: boolean
@@ -1181,8 +1210,15 @@ components:
                 Фильтр по которому будет произведен поиск образов подлежащих удалению. Значение может быть задано с использованием символа *, что будет значить любое количество любых символов. Должен быть задан tagFilter или untagged установлен в true
               
                 Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
+              
+                Примеры:
+                  - [0.*, tmp*]
+                  - [latest]
               items:
                 type: string
+              example:
+                - 0.*
+                - tmp*
               nullable: true
             untagged:
               type: boolean

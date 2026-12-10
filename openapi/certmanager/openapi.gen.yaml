@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.12.0
+  version: 0.13.0
   title: Certificate Manager
   description: Публичная спецификация сервиса Certificate Manager
 
@@ -590,6 +590,11 @@ components:
             - $ref: '#/components/schemas/CommonRoleBindingFederationResponse'
           description: Субъект федерации пользователей
           nullable: true
+        workloadFederation:
+          allOf:
+            - $ref: '#/components/schemas/CommonRoleBindingWorkloadFederationResponse'
+          description: Субъект федерации удостоверений рабочей нагрузки (workload)
+          nullable: true
         userGroup:
           type: string
           description: |-
@@ -691,6 +696,38 @@ components:
       required:
         - name
         - value
+
+    CommonRoleBindingWorkloadFederationResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          description: |-
+            Идентификатор федерации удостоверений рабочей нагрузки (workload)
+          
+            Строка в форматах:
+              Полный формат:
+                - "iam/projects/{project}/workloadFederations/{workloadFederation}"
+              Сокращенные форматы:
+                - "projects/{project}/workloadFederations/{workloadFederation}"
+                - "workloadFederations/{workloadFederation}"
+                - "{workloadFederation}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Примеры:
+              - "iam/projects/myProject/workloadFederations/myWorkloadFederation"
+              - "projects/myProject/workloadFederations/myWorkloadFederation"
+              - "workloadFederations/myWorkloadFederation"
+              - "myWorkloadFederation"
+        context:
+          allOf:
+            - $ref: '#/components/schemas/CommonRoleBindingFederationContextResponse'
+          description: 'Контекст федерации, уточняющий субъекта: конкретный пользователь федерации или атрибут, которым он должен обладать. Должно быть заполнено ровно одно из полей'
+          nullable: true
+      required:
+        - id
 
     CommonRoleBindingStatusResponse:
       type: object
@@ -905,6 +942,11 @@ components:
             - $ref: '#/components/schemas/CommonRoleBindingFederationRequest'
           description: Субъект федерации пользователей
           nullable: true
+        workloadFederation:
+          allOf:
+            - $ref: '#/components/schemas/CommonRoleBindingWorkloadFederationRequest'
+          description: Субъект федерации удостоверений рабочей нагрузки (workload)
+          nullable: true
         userGroup:
           type: string
           description: |-
@@ -1009,6 +1051,38 @@ components:
           
             Обязательно для заполнения при создании ресурса
           example: federationAttributeValue
+
+    CommonRoleBindingWorkloadFederationRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          description: |-
+            Идентификатор федерации удостоверений рабочей нагрузки (workload)
+          
+            Строка в форматах:
+              Полный формат:
+                - "iam/projects/{project}/workloadFederations/{workloadFederation}"
+              Сокращенные форматы:
+                - "projects/{project}/workloadFederations/{workloadFederation}"
+                - "workloadFederations/{workloadFederation}"
+                - "{workloadFederation}"
+          
+            Полный формат всегда корректен.
+            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "iam/projects/myProject/workloadFederations/myWorkloadFederation"
+              - "projects/myProject/workloadFederations/myWorkloadFederation"
+              - "workloadFederations/myWorkloadFederation"
+              - "myWorkloadFederation"
+        context:
+          allOf:
+            - $ref: '#/components/schemas/CommonRoleBindingFederationContextRequest'
+          description: 'Контекст федерации, уточняющий субъекта: конкретный пользователь федерации или атрибут, которым он должен обладать. Должно быть заполнено ровно одно из полей'
+          nullable: true
 
     CertificateListResponse:
       type: object
@@ -1183,6 +1257,23 @@ components:
                 Присутствует только в случае, если сертификат управляемый
               items:
                 $ref: '#/components/schemas/CertificateChallengeResponse'
+              example:
+                - challengeType: DNS01
+                  createdAt: 2025-01-01T12:30:00Z
+                  dnsRecord: _acme-challenge.www.example.com
+                  dnsRecordType: TXT
+                  dnsRecordValue: dns_challenge_value
+                  domain: www.example.com
+                  status: PENDING
+                  updatedAt: 2025-01-03T10:00:00Z
+                - challengeType: HTTP01
+                  createdAt: 2025-01-01T12:30:00Z
+                  domain: example.com
+                  httpContent: http_challenge_value
+                  httpUrl: http://example.com/.well-known/acme-challenge/1234
+                  status: CANCELED
+                  statusReason: TIMEOUT
+                  updatedAt: 2025-01-05T21:05:28Z
             renewalAt:
               type: string
               description: Время следующего обновления сертификата
@@ -1214,6 +1305,9 @@ components:
             для ключей `ED25519` и `ED448`: только `PKCS8`
           items:
             $ref: '#/components/schemas/PrivateKeyFormat'
+          example:
+            - PKCS1
+            - PKCS8
         serial:
           type: string
           description: Серийный номер сертификата
@@ -1241,6 +1335,8 @@ components:
           description: Домены, к которым относится сертификат
           items:
             $ref: '#/components/schemas/CertificateDomain'
+          example:
+            - example.com
       required:
         - keyAlgorithm
         - supportedPrivateKeyFormats

@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.12.0
+  version: 0.13.0
   title: Application Load Balancer
   description: Публичная спецификация сервиса Application Load Balancer
 
@@ -953,9 +953,15 @@ components:
                 description: Список имен правил обработки трафика, определенных в спецификации балансировщика, для которых нужно применить TLS-маршрут. Если список не указан или имеет значение `null`, TLS-маршрут будет применен ко всем эндпоинтам и правилам
                 items:
                   type: string
+                example:
+                  - tls-passthrough
                 nullable: true
             required:
               - ref
+          example:
+            - endpointRules:
+              - tls-passthrough
+              ref: projects/my-project/applicationLoadBalancers/my-alb
         hostnames:
           type: array
           description: Список доменных имен, для которых нужно применить TLS-маршрут
@@ -967,6 +973,10 @@ components:
           description: Список правил маршрутизации
           items:
             $ref: '#/components/schemas/TlsRouteRuleResponse'
+          example:
+            - targetBackendGroups:
+              - backendGroup: projects/my-project/backendGroups/my-backend-group
+                weight: 100
       required:
         - applicationLoadBalancers
         - hostnames
@@ -1010,6 +1020,9 @@ components:
                 example: 100
             required:
               - backendGroup
+          example:
+            - backendGroup: projects/my-project/backendGroups/my-backend-group
+              weight: 100
 
     TlsRouteStatusResponse:
       type: object
@@ -1174,7 +1187,13 @@ components:
                   Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
                 items:
                   type: string
+                example:
+                  - tls-passthrough
                 nullable: true
+          example:
+            - endpointRules:
+              - tls-passthrough
+              ref: projects/my-project/applicationLoadBalancers/my-alb
         hostnames:
           type: array
           description: |-
@@ -1196,6 +1215,10 @@ components:
             Обязательно для заполнения при создании ресурса
           items:
             $ref: '#/components/schemas/TlsRouteRuleRequest'
+          example:
+            - targetBackendGroups:
+              - backendGroup: projects/my-project/backendGroups/my-backend-group
+                weight: 100
 
     TlsRouteRuleRequest:
       type: object
@@ -1238,6 +1261,9 @@ components:
                 description: Вес группы бэкендов. Определяет долю трафика, которая будет направляться в группу
                 format: int64
                 example: 100
+          example:
+            - backendGroup: projects/my-project/backendGroups/my-backend-group
+              weight: 100
 
     HttpRouteResponse:
       type: object
@@ -1298,9 +1324,15 @@ components:
                 description: Список имен правил обработки трафика, определенных в спецификации балансировщика, для которых нужно применить HTTP-маршрут. Если список не указан или имеет значение `null`, HTTP-маршрут будет применен ко всем эндпоинтам и правилам
                 items:
                   type: string
+                example:
+                  - http
                 nullable: true
             required:
               - ref
+          example:
+            - endpointRules:
+              - http
+              ref: projects/my-project/applicationLoadBalancers/my-alb
         hostnames:
           type: array
           description: Список доменных имен, для которых нужно применить HTTP-маршрут. Если список не указан или имеет значение `null`, HTTP-маршрут будет применяться ко всем доменам
@@ -1312,6 +1344,10 @@ components:
           description: Список правил маршрутизации
           items:
             $ref: '#/components/schemas/HttpRouteRuleResponse'
+          example:
+            - matches:
+              - path:
+                  exact: /stats/prometheus
       required:
         - applicationLoadBalancers
         - rules
@@ -1325,11 +1361,18 @@ components:
           description: Список условий сопоставления запроса; правило применяется, если запрос соответствует хотя бы одному из них
           items:
             $ref: '#/components/schemas/HttpRouteMatchResponse'
+          example:
+            - path:
+                exact: /stats/prometheus
         filters:
           type: array
           description: Список действий, которые применяются к запросам, соответствующим правилу
           items:
             $ref: '#/components/schemas/HttpRouteFilterResponse'
+          example:
+            - requestRedirect:
+                scheme: HTTPS
+                statusCode: MOVED_PERMANENTLY_301
         targetBackendGroups:
           type: array
           description: Список групп бэкендов, в которые направляется трафик, и их весов
@@ -1364,6 +1407,14 @@ components:
                 example: 100
             required:
               - backendGroup
+          example:
+            - backendGroup: projects/my-project/backendGroups/my-backend-group
+              weight: 100
+        sessionPersistence:
+          allOf:
+            - $ref: '#/components/schemas/SessionPersistenceResponse'
+          description: Настройки закрепленных (sticky) sessions. Корректная работа закрепления гарантируется только если правило ссылается ровно на одну группу бэкендов в `targetBackendGroups`. При нескольких группах сначала будет выбран бэкенд по весам, и только затем произойдет поиск закрепленного эндпоинта внутри выбранного бэкенда. При этом, если запрос обработает другой бэкенд, заголовок/cookie закрепленной сессии будет переписан на новый эндпоинт
+          nullable: true
 
     HttpRouteMatchResponse:
       type: object
@@ -1392,6 +1443,10 @@ components:
           description: Список условий сопоставления заголовков запроса
           items:
             $ref: '#/components/schemas/HttpHeaderMatchResponse'
+          example:
+            - exact:
+                name: x-custom-header
+                value: some-value
       example:
         method: GET
         path:
@@ -1481,6 +1536,9 @@ components:
                 type: string
                 description: Значение заголовка
                 example: some-value
+          example:
+            - name: x-custom-header
+              value: some-value
         add:
           type: array
           description: Список заголовков, которые будут добавлены к запросу
@@ -1495,11 +1553,16 @@ components:
                 type: string
                 description: Значение заголовка
                 example: some-value
+          example:
+            - name: x-extra-header
+              value: some-value
         remove:
           type: array
           description: Список имен заголовков, которые будут удалены из запроса
           items:
             type: string
+          example:
+            - x-custom-header
 
     HttpRequestRedirectFilterResponse:
       type: object
@@ -1538,6 +1601,59 @@ components:
             - "SEE_OTHER_303"
             - "TEMPORARY_REDIRECT_307"
             - "PERMANENT_REDIRECT_308"
+
+    SessionPersistenceResponse:
+      type: object
+      description: 'Настройки закрепленных сессий. При обновлении настроек закрепленных сессий в ALB следует обратить внимание: новые настройки не затрагивают уже установленные сессии. Все активные соединения продолжают обслуживаться по прежним правилам до момента их закрытия. Измененная конфигурация закрепленных сессий вступает в силу только для новых соединений, установленных после обновления'
+      properties:
+        cookie:
+          type: object
+          description: Настройки cookie закрепленных сессий
+          properties:
+            ttl:
+              type: string
+              description: |-
+                Задает продолжительность жизни cookie
+              
+                Поддерживаются следующие форматы:
+                  - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+                  - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                    Величины должны следовать по убыванию единиц измерения
+                  - Число в секундах
+              
+                Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+                Регистр и пробелы игнорируются
+              
+                Примеры:
+                  - "PT1S"
+                  - "-PT4.2S"
+                  - "P1DT2H3M4S"
+                  - "42s"
+                  - "1h10m42s"
+                  - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+                  - "42"
+              nullable: true
+            name:
+              type: string
+              description: Имя cookie
+          required:
+            - name
+          example:
+            name: x-session
+            ttl: 1h
+          nullable: true
+        header:
+          type: object
+          description: Настройки заголовка закрепленных сессий
+          properties:
+            name:
+              type: string
+              description: Имя заголовка
+          required:
+            - name
+          example:
+            name: x-session
+          nullable: true
 
     HttpRouteStatusResponse:
       type: object
@@ -1610,7 +1726,13 @@ components:
                   Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
                 items:
                   type: string
+                example:
+                  - http
                 nullable: true
+          example:
+            - endpointRules:
+              - http
+              ref: projects/my-project/applicationLoadBalancers/my-alb
         hostnames:
           type: array
           description: |-
@@ -1630,6 +1752,10 @@ components:
             Обязательно для заполнения при создании ресурса
           items:
             $ref: '#/components/schemas/HttpRouteRuleRequest'
+          example:
+            - matches:
+              - path:
+                  exact: /stats/prometheus
 
     HttpRouteRuleRequest:
       type: object
@@ -1643,6 +1769,9 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             $ref: '#/components/schemas/HttpRouteMatchRequest'
+          example:
+            - path:
+                exact: /stats/prometheus
         filters:
           type: array
           description: |-
@@ -1651,6 +1780,10 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             $ref: '#/components/schemas/HttpRouteFilterRequest'
+          example:
+            - requestRedirect:
+                scheme: HTTPS
+                statusCode: MOVED_PERMANENTLY_301
         targetBackendGroups:
           type: array
           description: |-
@@ -1688,6 +1821,14 @@ components:
                 description: Вес группы бэкендов. Определяет долю трафика, которая будет направляться в группу
                 format: int64
                 example: 100
+          example:
+            - backendGroup: projects/my-project/backendGroups/my-backend-group
+              weight: 100
+        sessionPersistence:
+          allOf:
+            - $ref: '#/components/schemas/SessionPersistenceRequest'
+          description: Настройки закрепленных (sticky) sessions. Корректная работа закрепления гарантируется только если правило ссылается ровно на одну группу бэкендов в `targetBackendGroups`. При нескольких группах сначала будет выбран бэкенд по весам, и только затем произойдет поиск закрепленного эндпоинта внутри выбранного бэкенда. При этом, если запрос обработает другой бэкенд, заголовок/cookie закрепленной сессии будет переписан на новый эндпоинт
+          nullable: true
 
     HttpRouteMatchRequest:
       type: object
@@ -1719,6 +1860,10 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             $ref: '#/components/schemas/HttpHeaderMatchRequest'
+          example:
+            - exact:
+                name: x-custom-header
+                value: some-value
       example:
         method: GET
         path:
@@ -1811,6 +1956,9 @@ components:
                 type: string
                 description: Значение заголовка
                 example: some-value
+          example:
+            - name: x-custom-header
+              value: some-value
         add:
           type: array
           description: |-
@@ -1828,6 +1976,9 @@ components:
                 type: string
                 description: Значение заголовка
                 example: some-value
+          example:
+            - name: x-extra-header
+              value: some-value
         remove:
           type: array
           description: |-
@@ -1836,6 +1987,8 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+          example:
+            - x-custom-header
 
     HttpRequestRedirectFilterRequest:
       type: object
@@ -1874,6 +2027,61 @@ components:
             - "SEE_OTHER_303"
             - "TEMPORARY_REDIRECT_307"
             - "PERMANENT_REDIRECT_308"
+
+    SessionPersistenceRequest:
+      type: object
+      description: 'Настройки закрепленных сессий. При обновлении настроек закрепленных сессий в ALB следует обратить внимание: новые настройки не затрагивают уже установленные сессии. Все активные соединения продолжают обслуживаться по прежним правилам до момента их закрытия. Измененная конфигурация закрепленных сессий вступает в силу только для новых соединений, установленных после обновления'
+      properties:
+        cookie:
+          type: object
+          description: Настройки cookie закрепленных сессий
+          properties:
+            ttl:
+              type: string
+              description: |-
+                Задает продолжительность жизни cookie
+              
+                Поддерживаются следующие форматы:
+                  - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+                  - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                    Величины должны следовать по убыванию единиц измерения
+                  - Число в секундах
+              
+                Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+                Регистр и пробелы игнорируются
+              
+                Примеры:
+                  - "PT1S"
+                  - "-PT4.2S"
+                  - "P1DT2H3M4S"
+                  - "42s"
+                  - "1h10m42s"
+                  - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+                  - "42"
+              nullable: true
+            name:
+              type: string
+              description: |-
+                Имя cookie
+              
+                Обязательно для заполнения при создании ресурса
+          example:
+            name: x-session
+            ttl: 1h
+          nullable: true
+        header:
+          type: object
+          description: Настройки заголовка закрепленных сессий
+          properties:
+            name:
+              type: string
+              description: |-
+                Имя заголовка
+              
+                Обязательно для заполнения при создании ресурса
+          example:
+            name: x-session
+          nullable: true
 
     GrpcRouteResponse:
       type: object
@@ -1934,9 +2142,15 @@ components:
                 description: Список имен правил обработки трафика, определенных в спецификации балансировщика, для которых нужно применить gRPC-маршрут. Если список не указан или имеет значение `null`, gRPC-маршрут будет применен ко всем эндпоинтам и правилам
                 items:
                   type: string
+                example:
+                  - grpc-1
                 nullable: true
             required:
               - ref
+          example:
+            - listeners:
+              - grpc-1
+              ref: projects/my-project/applicationLoadBalancers/my-alb
         hostnames:
           type: array
           description: Список доменных имен, для которых нужно применить gRPC-маршрут. Если список не указан или имеет значение `null`, gRPC-маршрут будет применяться ко всем доменам
@@ -1948,6 +2162,16 @@ components:
           description: Список правил маршрутизации
           items:
             $ref: '#/components/schemas/GrpcRouteRuleResponse'
+          example:
+            - filters: []
+              matches:
+              - method:
+                  exact:
+                    method: MyMethod
+                    service: my.service.MyService
+              targetBackendGroups:
+              - backendGroup: projects/my-project/backendGroups/my-backend-group
+                weight: 100
       required:
         - applicationLoadBalancers
         - rules
@@ -1961,11 +2185,21 @@ components:
           description: Список условий сопоставления gRPC-запроса. Правило применяется, если запрос соответствует хотя бы одному из условий
           items:
             $ref: '#/components/schemas/GrpcRouteMatchResponse'
+          example:
+            - method:
+                exact:
+                  method: MyMethod
+                  service: my.service.MyService
         filters:
           type: array
           description: Список действий, которые применяются к gRPC-запросам, соответствующим правилу
           items:
             $ref: '#/components/schemas/GrpcRouteFilterResponse'
+          example:
+            - requestHeaderModifier:
+                set:
+                - name: x-custom-header
+                  value: value
         targetBackendGroups:
           type: array
           description: Список групп бэкендов, в которые направляется трафик, и их весов
@@ -2000,6 +2234,9 @@ components:
                 example: 100
             required:
               - backendGroup
+          example:
+            - backendGroup: projects/my-project/backendGroups/my-backend-group
+              weight: 100
       required:
         - matches
         - targetBackendGroups
@@ -2018,6 +2255,10 @@ components:
           description: Список условий сопоставления заголовков gRPC-запроса
           items:
             $ref: '#/components/schemas/GrpcHeaderMatchResponse'
+          example:
+            - exact:
+                name: x-custom-header
+                value: value
 
     GrpcMethodMatchResponse:
       type: object
@@ -2177,7 +2418,13 @@ components:
                   Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
                 items:
                   type: string
+                example:
+                  - grpc-1
                 nullable: true
+          example:
+            - listeners:
+              - grpc-1
+              ref: projects/my-project/applicationLoadBalancers/my-alb
         hostnames:
           type: array
           description: |-
@@ -2197,6 +2444,16 @@ components:
             Обязательно для заполнения при создании ресурса
           items:
             $ref: '#/components/schemas/GrpcRouteRuleRequest'
+          example:
+            - filters: []
+              matches:
+              - method:
+                  exact:
+                    method: MyMethod
+                    service: my.service.MyService
+              targetBackendGroups:
+              - backendGroup: projects/my-project/backendGroups/my-backend-group
+                weight: 100
 
     GrpcRouteRuleRequest:
       type: object
@@ -2212,6 +2469,11 @@ components:
             Обязательно для заполнения при создании ресурса
           items:
             $ref: '#/components/schemas/GrpcRouteMatchRequest'
+          example:
+            - method:
+                exact:
+                  method: MyMethod
+                  service: my.service.MyService
         filters:
           type: array
           description: |-
@@ -2220,6 +2482,11 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             $ref: '#/components/schemas/GrpcRouteFilterRequest'
+          example:
+            - requestHeaderModifier:
+                set:
+                - name: x-custom-header
+                  value: value
         targetBackendGroups:
           type: array
           description: |-
@@ -2259,6 +2526,9 @@ components:
                 description: Вес группы бэкендов. Определяет долю трафика, которая будет направляться в группу
                 format: int64
                 example: 100
+          example:
+            - backendGroup: projects/my-project/backendGroups/my-backend-group
+              weight: 100
 
     GrpcRouteMatchRequest:
       type: object
@@ -2277,6 +2547,10 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             $ref: '#/components/schemas/GrpcHeaderMatchRequest'
+          example:
+            - exact:
+                name: x-custom-header
+                value: value
 
     GrpcMethodMatchRequest:
       type: object
@@ -2574,12 +2848,18 @@ components:
                   description: Список условий повтора запроса
                   items:
                     $ref: '#/components/schemas/RetryTrigger'
+                  example:
+                    - STATUS_CODES_5XX
+                    - CONNECT_FAILURE
                 httpStatusCodes:
                   type: array
                   description: Список HTTP-кодов ответа, при получении которых выполняется повтор запроса
                   items:
                     type: integer
                     format: int64
+                  example:
+                    - 502
+                    - 503
               example:
                 triggers:
                 - STATUS_CODES_5XX
@@ -2824,6 +3104,8 @@ components:
               description: Список HTTP-кодов ответа, при получении которых проверка работоспособности считается успешной
               items:
                 type: integer
+              example:
+                - 200
             expectedResponse:
               type: object
               description: Ожидаемое тело ответа бэкенда при проверке работоспособности
@@ -3002,11 +3284,30 @@ components:
                   IPv4-адрес
                 
                   Пример: "192.168.1.1"
+              example:
+                - 10.0.0.1
+                - 10.0.0.2
             healthStatuses:
               type: array
               description: Список статусов проверок работоспособности по IP-адресу
               items:
                 $ref: '#/components/schemas/BackendHealthStatusResponse'
+              example:
+                - address: 10.0.0.1
+                  status: WARNING
+                  zones:
+                  - nodes:
+                    - lastUpdatedAt: 2026-10-15T13:00:00Z
+                      status: HEALTHY
+                    - lastUpdatedAt: 2026-10-15T13:00:00Z
+                      status: UNHEALTHY
+                    status: WARNING
+                    zone: ru-central1-a
+                  - nodes:
+                    - lastUpdatedAt: 2026-10-15T13:00:00Z
+                      status: HEALTHY
+                    status: HEALTHY
+                    zone: ru-central1-b
             healthStatus:
               type: string
               description: Итоговый статус доступности группы бэкендов (агрегация результатов узлов по всем IP-адресам)
@@ -3042,6 +3343,19 @@ components:
           description: Список статусов проверок работоспособности по зоне доступности
           items:
             $ref: '#/components/schemas/BackendHealthStatusZoneResponse'
+          example:
+            - nodes:
+              - lastUpdatedAt: 2026-10-15T13:00:00Z
+                status: HEALTHY
+              - lastUpdatedAt: 2026-10-15T13:00:00Z
+                status: UNHEALTHY
+              status: WARNING
+              zone: ru-central1-a
+            - nodes:
+              - lastUpdatedAt: 2026-10-15T13:00:00Z
+                status: HEALTHY
+              status: HEALTHY
+              zone: ru-central1-b
 
     BackendHealthStatusZoneResponse:
       type: object
@@ -3068,6 +3382,11 @@ components:
           description: Список статусов проверок работоспособности от узлов в зоне
           items:
             $ref: '#/components/schemas/BackendHealthStatusNodeResponse'
+          example:
+            - lastUpdatedAt: 2026-10-15T13:00:00Z
+              status: HEALTHY
+            - lastUpdatedAt: 2026-10-15T13:00:00Z
+              status: UNHEALTHY
 
     BackendHealthStatusNodeResponse:
       type: object
@@ -3293,6 +3612,9 @@ components:
                     Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
                   items:
                     $ref: '#/components/schemas/RetryTrigger'
+                  example:
+                    - STATUS_CODES_5XX
+                    - CONNECT_FAILURE
                 httpStatusCodes:
                   type: array
                   description: |-
@@ -3302,6 +3624,9 @@ components:
                   items:
                     type: integer
                     format: int64
+                  example:
+                    - 502
+                    - 503
               example:
                 triggers:
                 - STATUS_CODES_5XX
@@ -3529,6 +3854,8 @@ components:
                 Обязательно для заполнения при создании ресурса
               items:
                 type: integer
+              example:
+                - 200
             expectedResponse:
               type: object
               description: Ожидаемое тело ответа бэкенда при проверке работоспособности
@@ -3746,6 +4073,8 @@ components:
                     - "networks/myNetwork/subnets/mySubnet"
                     - "subnets/mySubnet"
                     - "mySubnet"
+          example:
+            - ref: projects/my-project/networks/my-network/subnets/my-subnet
         serviceAccount:
           type: object
           description: Сервисный аккаунт, от имени которого работает балансировщик
@@ -3780,6 +4109,27 @@ components:
           description: Эндпоинты
           items:
             $ref: '#/components/schemas/ApplicationLoadBalancerEndpointResponse'
+          example:
+            - listener:
+                internal:
+                  address:
+                    ref: projects/my-project/networks/my-network/addresses/my-internal-address-1
+              rules:
+              - name: http
+                port: 8080
+                protocol: HTTP
+            - listener:
+                external:
+                  address:
+                    ref: projects/my-project/externalAddresses/my-external-address-1
+              rules:
+              - name: https
+                port: 443
+                protocol: HTTPS
+                tls:
+                  certificates:
+                  - ref: certmanager/projects/my-project/certificates/my-certificate
+                  mode: TERMINATE
         scale:
           type: object
           description: Настройка количества узлов, обрабатывающих входящий трафик
@@ -3807,6 +4157,10 @@ components:
           description: Правила обработки трафика
           items:
             $ref: '#/components/schemas/ApplicationLoadBalancerEndpointRuleResponse'
+          example:
+            - name: http
+              port: 8080
+              protocol: HTTP
       required:
         - listener
         - rules
@@ -3975,6 +4329,8 @@ components:
                     - "myName"
             required:
               - ref
+          example:
+            - ref: certmanager/projects/my-project/certificates/my-certificate
           nullable: true
       required:
         - mode
@@ -3991,11 +4347,16 @@ components:
               description: Список IP-адресов и их ресурсов
               items:
                 $ref: '#/components/schemas/ApplicationLoadBalancerStatusIpAddressesResponse'
+              example:
+                - internalAddressId: vpc/projects/my-project/networks/my-network/addresses/my-internal-address-1
             listeners:
               type: array
               description: Список статусов обработчиков
               items:
                 $ref: '#/components/schemas/ApplicationLoadBalancerListenerStatusResponse'
+              example:
+                - attachedRoutes: 2
+                  name: https
             activeNodes:
               type: integer
               description: Количество активных узлов балансировщика
@@ -4012,6 +4373,9 @@ components:
               description: Список ошибок в конфигурации балансировщика
               items:
                 $ref: '#/components/schemas/ApplicationLoadBalancerConfigurationErrorResponse'
+              example:
+                - error: Ошибка конфигурации
+                  resourceId: alb/projects/test-alb/httpRoutes/test-route
             region:
               type: string
               description: |-
@@ -4140,6 +4504,8 @@ components:
                     - "networks/myNetwork/subnets/mySubnet"
                     - "subnets/mySubnet"
                     - "mySubnet"
+          example:
+            - ref: projects/my-project/networks/my-network/subnets/my-subnet
         serviceAccount:
           type: object
           description: |-
@@ -4182,6 +4548,27 @@ components:
             Обязательно для заполнения при создании ресурса
           items:
             $ref: '#/components/schemas/ApplicationLoadBalancerEndpointRequest'
+          example:
+            - listener:
+                internal:
+                  address:
+                    ref: projects/my-project/networks/my-network/addresses/my-internal-address-1
+              rules:
+              - name: http
+                port: 8080
+                protocol: HTTP
+            - listener:
+                external:
+                  address:
+                    ref: projects/my-project/externalAddresses/my-external-address-1
+              rules:
+              - name: https
+                port: 443
+                protocol: HTTPS
+                tls:
+                  certificates:
+                  - ref: certmanager/projects/my-project/certificates/my-certificate
+                  mode: TERMINATE
         scale:
           type: object
           description: |-
@@ -4215,6 +4602,10 @@ components:
             Обязательно для заполнения при создании ресурса
           items:
             $ref: '#/components/schemas/ApplicationLoadBalancerEndpointRuleRequest'
+          example:
+            - name: http
+              port: 8080
+              protocol: HTTP
 
     ApplicationLoadBalancerEndpointListenerRequest:
       type: object
@@ -4393,6 +4784,8 @@ components:
                     - "projects/myProject/certificates/myName"
                     - "certificates/myName"
                     - "myName"
+          example:
+            - ref: certmanager/projects/my-project/certificates/my-certificate
           nullable: true
 
     ApiError:

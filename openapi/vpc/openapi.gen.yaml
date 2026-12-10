@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.12.0
+  version: 0.13.0
   title: Virtual Private Cloud (VPC)
   description: Публичная спецификация сервиса Virtual Private Cloud (VPC)
 
@@ -2395,11 +2395,6 @@ components:
             - $ref: '#/components/schemas/PrivateDnsAuthorityZoneResponse'
           description: Описание приватной DNS-зоны типа Authority
           nullable: true
-        peered:
-          allOf:
-            - $ref: '#/components/schemas/PrivateDnsPeeredZoneResponse'
-          description: Описание приватной DNS-зоны типа Peered
-          nullable: true
         publicResolver:
           description: Пустой объект, обозначающий зону, использующую публичные резолверы
 
@@ -2438,36 +2433,6 @@ components:
             - minimum
       required:
         - soa
-
-    PrivateDnsPeeredZoneResponse:
-      type: object
-      description: Описание приватной DNS-зоны типа Peered
-      properties:
-        target:
-          type: string
-          description: |-
-            Ссылка на зону, с которой необходимо создать пиринг
-          
-            Строка в форматах:
-              Полный формат:
-                - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
-              Сокращенные форматы:
-                - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
-                - "networks/{network}/privateDnsZones/{privateDnsZone}"
-                - "privateDnsZones/{privateDnsZone}"
-                - "{privateDnsZone}"
-          
-            Полный формат всегда корректен.
-            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
-          
-            Примеры:
-              - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
-              - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
-              - "networks/myNetwork/privateDnsZones/myPrivateDnsZone"
-              - "privateDnsZones/myPrivateDnsZone"
-              - "myPrivateDnsZone"
-      required:
-        - target
 
     PrivateDnsZoneStatusResponse:
       type: object
@@ -2531,11 +2496,6 @@ components:
             - $ref: '#/components/schemas/PrivateDnsAuthorityZoneRequest'
           description: Описание приватной DNS-зоны типа Authority
           nullable: true
-        peered:
-          allOf:
-            - $ref: '#/components/schemas/PrivateDnsPeeredZoneRequest'
-          description: Описание приватной DNS-зоны типа Peered
-          nullable: true
         publicResolver:
           description: Пустой объект, обозначающий зону, использующую публичные резолверы
 
@@ -2575,36 +2535,6 @@ components:
                   - "-(1d 2h 3m 4s 5ms 6us 7ns)"
                   - "42"
               example: 1m
-
-    PrivateDnsPeeredZoneRequest:
-      type: object
-      description: Описание приватной DNS-зоны типа Peered
-      properties:
-        target:
-          type: string
-          description: |-
-            Ссылка на зону, с которой необходимо создать пиринг
-          
-            Строка в форматах:
-              Полный формат:
-                - "dns/projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
-              Сокращенные форматы:
-                - "projects/{project}/networks/{network}/privateDnsZones/{privateDnsZone}"
-                - "networks/{network}/privateDnsZones/{privateDnsZone}"
-                - "privateDnsZones/{privateDnsZone}"
-                - "{privateDnsZone}"
-          
-            Полный формат всегда корректен.
-            Допускается сокращенный формат: элементы, которые уже есть в пути запроса, в ссылке можно опустить
-          
-            Обязательно для заполнения при создании ресурса
-          
-            Примеры:
-              - "dns/projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
-              - "projects/myProject/networks/myNetwork/privateDnsZones/myPrivateDnsZone"
-              - "networks/myNetwork/privateDnsZones/myPrivateDnsZone"
-              - "privateDnsZones/myPrivateDnsZone"
-              - "myPrivateDnsZone"
 
     ListSubnetsResponseResponse:
       type: object
@@ -2699,6 +2629,9 @@ components:
               IPv4-адрес
             
               Пример: "192.168.1.1"
+          example:
+            - 121.1.2.1
+            - 212.2.1.2
           nullable: true
         ntpServers:
           type: array
@@ -2709,6 +2642,9 @@ components:
               IPv4-адрес
             
               Пример: "192.168.1.1"
+          example:
+            - 121.1.2.1
+            - 212.2.1.2
           nullable: true
 
     SubnetStatusResponse:
@@ -2805,6 +2741,9 @@ components:
               IPv4-адрес
             
               Пример: "192.168.1.1"
+          example:
+            - 121.1.2.1
+            - 212.2.1.2
           nullable: true
         ntpServers:
           type: array
@@ -2818,6 +2757,9 @@ components:
               IPv4-адрес
             
               Пример: "192.168.1.1"
+          example:
+            - 121.1.2.1
+            - 212.2.1.2
           nullable: true
 
     ListServiceEndpointsResponseResponse:
@@ -2963,6 +2905,10 @@ components:
           description: Спецификация DNS для IP-адреса
           items:
             $ref: '#/components/schemas/VpcAddressDnsSpecResponse'
+          example:
+            - name: vm1dns.dev
+              ptr: true
+              ttl: 60s
           nullable: true
       required:
         - subnet
@@ -3209,6 +3155,10 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             $ref: '#/components/schemas/VpcAddressDnsSpecRequest'
+          example:
+            - name: vm1dns.dev
+              ptr: true
+              ttl: 60s
           nullable: true
 
     VpcAddressDnsSpecRequest:
@@ -3990,6 +3940,11 @@ components:
           description: Критерий применимости правила. Определяет список протоколов и соответствующих портов (если применимо) назначения пакета. Значение по умолчанию - пустое значение. Означает любой протокол и порт
           items:
             type: string
+          example:
+            - tcp
+            - "47"
+            - tcp:80
+            - tcp:20-22
           nullable: true
       required:
         - direction
@@ -4020,6 +3975,10 @@ components:
               IPv4 подсеть в CIDR нотации
             
               Пример: "192.168.1.0/24"
+          example:
+            - 192.168.1.4/32
+            - 192.168.3.0/24
+            - 0.0.0.0/0
       required:
         - cidrs
 
@@ -4046,6 +4005,10 @@ components:
               IPv4 подсеть в CIDR нотации
             
               Пример: "192.168.1.0/24"
+          example:
+            - 192.168.1.4/32
+            - 192.168.3.0/24
+            - 0.0.0.0/0
       required:
         - cidrs
 
@@ -4132,6 +4095,11 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+          example:
+            - tcp
+            - "47"
+            - tcp:80
+            - tcp:20-22
           nullable: true
 
     FirewallRuleSourceRequest:
@@ -4162,6 +4130,10 @@ components:
               IPv4 подсеть в CIDR нотации
             
               Пример: "192.168.1.0/24"
+          example:
+            - 192.168.1.4/32
+            - 192.168.3.0/24
+            - 0.0.0.0/0
 
     FirewallRuleDestinationRequest:
       type: object
@@ -4191,6 +4163,10 @@ components:
               IPv4 подсеть в CIDR нотации
             
               Пример: "192.168.1.0/24"
+          example:
+            - 192.168.1.4/32
+            - 192.168.3.0/24
+            - 0.0.0.0/0
 
     ListEgressNatResponseResponse:
       type: object
@@ -4277,6 +4253,9 @@ components:
                 - "networks/myNetwork/subnets/mySubnet"
                 - "subnets/mySubnet"
                 - "mySubnet"
+          example:
+            - subnets/my-subnet-1
+            - subnets/my-subnet-2
       required:
         - subnets
 
@@ -4289,6 +4268,9 @@ components:
           description: Список спецификаций внешних адресов, через которых будет осуществляться трансляция
           items:
             $ref: '#/components/schemas/ResourceExternalAddressSpecOrRefResponse'
+          example:
+            - ref: externalAddresses/my-external-address
+            - spec: {}
       required:
         - addresses
 
@@ -4353,6 +4335,9 @@ components:
           description: Список статусов подсетей, для которых будет осуществляться трансляция
           items:
             $ref: '#/components/schemas/ResourceSubnetStatusResponse'
+          example:
+            - cidr: 192.168.1.0/24
+              ref: subnets/my-subnet
 
     ResourceSubnetStatusResponse:
       type: object
@@ -4403,6 +4388,9 @@ components:
           description: Список спецификаций внешних адресов, через которых будет осуществляться трансляция
           items:
             $ref: '#/components/schemas/ResourceExternalAddressStatusResponse'
+          example:
+            - ref: externalAddresses/my-external-address
+            - ipAddress: 203.0.13.17
       required:
         - addresses
 
@@ -4499,6 +4487,9 @@ components:
                 - "networks/myNetwork/subnets/mySubnet"
                 - "subnets/mySubnet"
                 - "mySubnet"
+          example:
+            - subnets/my-subnet-1
+            - subnets/my-subnet-2
 
     EgressNatSpecExternalRequest:
       type: object
@@ -4514,6 +4505,9 @@ components:
             Обязательно для заполнения при создании ресурса
           items:
             $ref: '#/components/schemas/ResourceExternalAddressSpecOrRefRequest'
+          example:
+            - ref: externalAddresses/my-external-address
+            - spec: {}
 
     EgressNatSpecPortAllocationRequest:
       type: object
@@ -4620,6 +4614,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/VpcAddressDnsSpecResponse'
+          example:
+            - name: vm1dns.dev
+              ptr: true
+              ttl: 60s
           nullable: true
       required:
         - subnet
@@ -4814,6 +4812,10 @@ components:
           description: Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             $ref: '#/components/schemas/VpcAddressDnsSpecRequest'
+          example:
+            - name: vm1dns.dev
+              ptr: true
+              ttl: 60s
           nullable: true
 
     ListVpcAddressGroupsResponseResponse:
@@ -5180,6 +5182,8 @@ components:
               description: Список строк TXT-записи
               items:
                 type: string
+              example:
+                - v=spf1 include:_spf.example.com ~all
           required:
             - strings
           nullable: true
@@ -5553,6 +5557,8 @@ components:
                 Обязательно для заполнения при создании ресурса
               items:
                 type: string
+              example:
+                - v=spf1 include:_spf.example.com ~all
           nullable: true
 
     PrivateDnsRecordSoaDataRequest:

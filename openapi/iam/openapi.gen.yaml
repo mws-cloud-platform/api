@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.12.0
+  version: 0.13.0
   title: Identity and Access Management (IAM)
   description: Публичная спецификация сервиса Identity and Access Management (IAM)
 
@@ -84,6 +84,154 @@ paths:
                 $ref: '#/components/schemas/SuccessSessionTokenResponse'
         default:
           description: Допустимые HTTP-коды ошибок — 400, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /iam/v1/projects/{project}/workloadFederations:
+    get:
+      tags:
+        - workloadFederation
+      description: |-
+        Получить список федераций рабочих нагрузок
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `metadata.id.name`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `metadata.id.name`
+          - `metadata.createTime`
+          - `metadata.updateTime`
+      operationId: ListWorkloadFederations
+      parameters:
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+        - $ref: "#/components/parameters/path_project"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadFederationsResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /iam/v1/projects/{project}/workloadFederations/{workloadFederation}:
+    post:
+      tags:
+        - workloadFederation
+      description: |-
+        Создать или обновить федерацию рабочих нагрузок
+      
+        Метод создает новый ресурс или обновляет существующий.
+        Поддерживается частичное обновление ресурса
+      
+        Поля, переданные в запросе, объединяются с уже существующими полями по следующим правилам:
+          - текущие значения заменяются на новые, переданные в запросе;
+          - если для поля в запросе передается значение `null`, его текущее значение удаляется. Актуально только для опциональных полей, которые могут иметь значение `null`;
+          - простые коллекции полностью перезаписывают существующие;
+          - сложные коллекции объединяются рекурсивно:
+            - элементы идентифицируются по обязательному уникальному атрибуту `name`;
+            - если элементу соответствует элемент в запросе, он обновляется по тем же правилам, что и весь ресурс;
+            - если элемент присутствует в текущем описании ресурса, но отсутствует в запросе, он удаляется;
+            - если элемент присутствует в запросе, но отсутствует в текущем описании ресурса, он создается;
+            - порядок элементов становится таким же, как в запросе.
+      
+        Тип коллекции указывается в описании соответствующего поля
+      
+        Чтобы предотвратить конфликты при конкурентном обновлении ресурса, в запросе нужно передать поле `metadata.etag`.
+        Значение `ETag` вычисляется и возвращается сервисом при каждом обновлении состояния ресурса.
+        Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
+      operationId: UpsertWorkloadFederation
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_updateOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_workloadFederation"
+      security:
+        - Authorization: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkloadFederationRequest'
+      responses:
+        "200":
+          description: Workload federation has been successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadFederationResponse'
+        "201":
+          description: Workload federation has been successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadFederationResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - workloadFederation
+      description: Получить федерацию рабочих нагрузок
+      operationId: GetWorkloadFederation
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_workloadFederation"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadFederationResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - workloadFederation
+      description: Удалить федерацию рабочих нагрузок
+      operationId: DeleteWorkloadFederation
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/query_ifExist"
+        - $ref: "#/components/parameters/query_purge"
+        - $ref: "#/components/parameters/query_validateOnly"
+        - $ref: "#/components/parameters/query_cascade"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_workloadFederation"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
           content:
             application/json:
               schema:
@@ -224,6 +372,154 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
 
+  /iam/v1/organizations/{organization}/userFederations:
+    get:
+      tags:
+        - userFederation
+      description: |-
+        Получить список федераций пользователей
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `metadata.id.name`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `metadata.id.name`
+          - `metadata.createTime`
+          - `metadata.updateTime`
+      operationId: ListUserFederations
+      parameters:
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+        - $ref: "#/components/parameters/path_organization"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserFederationListResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /iam/v1/organizations/{organization}/userFederations/{userFederation}:
+    post:
+      tags:
+        - userFederation
+      description: |-
+        Создать или обновить федерацию пользователей
+      
+        Метод создает новый ресурс или обновляет существующий.
+        Поддерживается частичное обновление ресурса
+      
+        Поля, переданные в запросе, объединяются с уже существующими полями по следующим правилам:
+          - текущие значения заменяются на новые, переданные в запросе;
+          - если для поля в запросе передается значение `null`, его текущее значение удаляется. Актуально только для опциональных полей, которые могут иметь значение `null`;
+          - простые коллекции полностью перезаписывают существующие;
+          - сложные коллекции объединяются рекурсивно:
+            - элементы идентифицируются по обязательному уникальному атрибуту `name`;
+            - если элементу соответствует элемент в запросе, он обновляется по тем же правилам, что и весь ресурс;
+            - если элемент присутствует в текущем описании ресурса, но отсутствует в запросе, он удаляется;
+            - если элемент присутствует в запросе, но отсутствует в текущем описании ресурса, он создается;
+            - порядок элементов становится таким же, как в запросе.
+      
+        Тип коллекции указывается в описании соответствующего поля
+      
+        Чтобы предотвратить конфликты при конкурентном обновлении ресурса, в запросе нужно передать поле `metadata.etag`.
+        Значение `ETag` вычисляется и возвращается сервисом при каждом обновлении состояния ресурса.
+        Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
+      operationId: UpsertUserFederation
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_updateOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
+        - $ref: "#/components/parameters/path_organization"
+        - $ref: "#/components/parameters/path_userFederation"
+      security:
+        - Authorization: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserFederationRequest'
+      responses:
+        "200":
+          description: Federation has been successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserFederationResponse'
+        "201":
+          description: Federation has been successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserFederationResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 409, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - userFederation
+      description: Получить федерацию пользователей
+      operationId: GetUserFederation
+      parameters:
+        - $ref: "#/components/parameters/path_organization"
+        - $ref: "#/components/parameters/path_userFederation"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserFederationResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - userFederation
+      description: Удалить федерацию пользователей
+      operationId: DeleteUserFederation
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/query_ifExist"
+        - $ref: "#/components/parameters/query_purge"
+        - $ref: "#/components/parameters/query_validateOnly"
+        - $ref: "#/components/parameters/query_cascade"
+        - $ref: "#/components/parameters/path_organization"
+        - $ref: "#/components/parameters/path_userFederation"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
   /iam/v1/iamOrganizations/{organization}:
     get:
       tags:
@@ -232,7 +528,7 @@ paths:
       description: Возвращает запрошенные значения квот в spec и подтверждённые сервисами(рантаймами IAM) значения и потребление в status
       operationId: GetIamOrganization
       parameters:
-        - $ref: "#/components/parameters/path_organization"
+        - $ref: "#/components/parameters/path_organization_10d8850a"
       security:
         - Authorization: []
       responses:
@@ -244,6 +540,158 @@ paths:
                 $ref: '#/components/schemas/IamOrganizationResponse'
         default:
           description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /iam/v1/projects/{project}/workloadFederations/{workloadFederation}/providers:
+    get:
+      tags:
+        - workloadFederationProvider
+      description: |-
+        Получить список провайдеров федерации рабочих нагрузок
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `metadata.id.name`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `metadata.id.name`
+          - `metadata.createTime`
+          - `metadata.updateTime`
+      operationId: ListWorkloadFederationProviders
+      parameters:
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_workloadFederation"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadFederationProvidersResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /iam/v1/projects/{project}/workloadFederations/{workloadFederation}/providers/{provider}:
+    post:
+      tags:
+        - workloadFederationProvider
+      description: |-
+        Создать или обновить провайдера федерации рабочих нагрузок
+      
+        Метод создает новый ресурс или обновляет существующий.
+        Поддерживается частичное обновление ресурса
+      
+        Поля, переданные в запросе, объединяются с уже существующими полями по следующим правилам:
+          - текущие значения заменяются на новые, переданные в запросе;
+          - если для поля в запросе передается значение `null`, его текущее значение удаляется. Актуально только для опциональных полей, которые могут иметь значение `null`;
+          - простые коллекции полностью перезаписывают существующие;
+          - сложные коллекции объединяются рекурсивно:
+            - элементы идентифицируются по обязательному уникальному атрибуту `name`;
+            - если элементу соответствует элемент в запросе, он обновляется по тем же правилам, что и весь ресурс;
+            - если элемент присутствует в текущем описании ресурса, но отсутствует в запросе, он удаляется;
+            - если элемент присутствует в запросе, но отсутствует в текущем описании ресурса, он создается;
+            - порядок элементов становится таким же, как в запросе.
+      
+        Тип коллекции указывается в описании соответствующего поля
+      
+        Чтобы предотвратить конфликты при конкурентном обновлении ресурса, в запросе нужно передать поле `metadata.etag`.
+        Значение `ETag` вычисляется и возвращается сервисом при каждом обновлении состояния ресурса.
+        Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
+      operationId: UpsertWorkloadFederationProvider
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_updateOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_workloadFederation"
+        - $ref: "#/components/parameters/path_provider"
+      security:
+        - Authorization: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkloadFederationProviderRequest'
+      responses:
+        "200":
+          description: Provider has been successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadFederationProviderResponse'
+        "201":
+          description: Provider has been successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadFederationProviderResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 409, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - workloadFederationProvider
+      description: Получить провайдера федерации рабочих нагрузок
+      operationId: GetWorkloadFederationProvider
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_workloadFederation"
+        - $ref: "#/components/parameters/path_provider"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkloadFederationProviderResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - workloadFederationProvider
+      description: Удалить провайдера федерации рабочих нагрузок
+      operationId: DeleteWorkloadFederationProvider
+      parameters:
+        - $ref: "#/components/parameters/path_project"
+        - $ref: "#/components/parameters/path_workloadFederation"
+        - $ref: "#/components/parameters/path_provider"
+        - $ref: "#/components/parameters/query_ifExist"
+        - $ref: "#/components/parameters/query_purge"
+        - $ref: "#/components/parameters/query_validateOnly"
+        - $ref: "#/components/parameters/query_cascade"
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
           content:
             application/json:
               schema:
@@ -780,6 +1228,158 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApiError'
 
+  /iam/v1/organizations/{organization}/userFederations/{userFederation}/providers:
+    get:
+      tags:
+        - userFederationProvider
+      description: |-
+        Получить список провайдеров федерации пользователей
+      
+        Поддерживается фильтрация и сортировка с помощью query-параметров `filter` и `orderBy`.
+        Информация по использованию этих параметров находится в их описании
+      
+        Поля, по которым можно фильтровать (`filter`):
+          - `metadata.id.name`
+      
+        Поля, по которым можно сортировать (`orderBy`):
+          - `metadata.id.name`
+          - `metadata.createTime`
+          - `metadata.updateTime`
+      operationId: ListUserFederationProviders
+      parameters:
+        - $ref: "#/components/parameters/query_pageSize"
+        - $ref: "#/components/parameters/query_pageToken"
+        - $ref: "#/components/parameters/query_filter"
+        - $ref: "#/components/parameters/query_orderBy"
+        - $ref: "#/components/parameters/path_organization"
+        - $ref: "#/components/parameters/path_userFederation"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserFederationProviderListResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
+  /iam/v1/organizations/{organization}/userFederations/{userFederation}/providers/{provider}:
+    post:
+      tags:
+        - userFederationProvider
+      description: |-
+        Создать или обновить провайдера федерации пользователей
+      
+        Метод создает новый ресурс или обновляет существующий.
+        Поддерживается частичное обновление ресурса
+      
+        Поля, переданные в запросе, объединяются с уже существующими полями по следующим правилам:
+          - текущие значения заменяются на новые, переданные в запросе;
+          - если для поля в запросе передается значение `null`, его текущее значение удаляется. Актуально только для опциональных полей, которые могут иметь значение `null`;
+          - простые коллекции полностью перезаписывают существующие;
+          - сложные коллекции объединяются рекурсивно:
+            - элементы идентифицируются по обязательному уникальному атрибуту `name`;
+            - если элементу соответствует элемент в запросе, он обновляется по тем же правилам, что и весь ресурс;
+            - если элемент присутствует в текущем описании ресурса, но отсутствует в запросе, он удаляется;
+            - если элемент присутствует в запросе, но отсутствует в текущем описании ресурса, он создается;
+            - порядок элементов становится таким же, как в запросе.
+      
+        Тип коллекции указывается в описании соответствующего поля
+      
+        Чтобы предотвратить конфликты при конкурентном обновлении ресурса, в запросе нужно передать поле `metadata.etag`.
+        Значение `ETag` вычисляется и возвращается сервисом при каждом обновлении состояния ресурса.
+        Если в момент отправки запроса `ETag` изменился на стороне сервиса, в ответе возвращается ошибка `INVALID_ETAG_KEY`.
+      operationId: UpsertUserFederationProvider
+      parameters:
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+        - $ref: "#/components/parameters/query_createOnly"
+        - $ref: "#/components/parameters/query_updateOnly"
+        - $ref: "#/components/parameters/query_validateOnly"
+        - $ref: "#/components/parameters/path_organization"
+        - $ref: "#/components/parameters/path_userFederation"
+        - $ref: "#/components/parameters/path_provider"
+      security:
+        - Authorization: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserFederationProviderRequest'
+      responses:
+        "200":
+          description: Provider has been successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserFederationProviderResponse'
+        "201":
+          description: Provider has been successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserFederationProviderResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 409, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    get:
+      tags:
+        - userFederationProvider
+      description: Получить провайдера федерации пользователей
+      operationId: GetUserFederationProvider
+      parameters:
+        - $ref: "#/components/parameters/path_organization"
+        - $ref: "#/components/parameters/path_userFederation"
+        - $ref: "#/components/parameters/path_provider"
+      security:
+        - Authorization: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserFederationProviderResponse'
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+        - userFederationProvider
+      description: Удалить провайдера федерации пользователей
+      operationId: DeleteUserFederationProvider
+      parameters:
+        - $ref: "#/components/parameters/path_organization"
+        - $ref: "#/components/parameters/path_userFederation"
+        - $ref: "#/components/parameters/path_provider"
+        - $ref: "#/components/parameters/query_ifExist"
+        - $ref: "#/components/parameters/query_purge"
+        - $ref: "#/components/parameters/query_validateOnly"
+        - $ref: "#/components/parameters/query_cascade"
+        - $ref: "#/components/parameters/header_Idempotency-Key"
+      security:
+        - Authorization: []
+      responses:
+        "204":
+          description: No Content
+        default:
+          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 500
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+
 components:
   schemas:
     SuccessTokenV2Response:
@@ -849,6 +1449,177 @@ components:
           type: integer
           description: Версия ключа
           example: 1
+
+    WorkloadFederationsResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Список федераций рабочих нагрузок
+          items:
+            $ref: '#/components/schemas/WorkloadFederationResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
+    WorkloadFederationResponse:
+      type: object
+      description: Федерация удостоверений для рабочих нагрузок (Workload Identity Federation)
+      properties:
+        kind:
+          type: string
+          description: Тип объекта
+          default: iam/v1/workloadFederation
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
+          description: Дополнительная информация о ресурсе
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/WorkloadFederationSpecResponse'
+          description: Обязательный объект спецификации федерации рабочих нагрузок. Необходимо передать пустой объект
+        status:
+          allOf:
+            - $ref: '#/components/schemas/ResourceStatusResponse'
+          description: Статус федерации рабочих нагрузок
+          nullable: true
+      required:
+        - spec
+
+    CommonTypedResourceMetadataResponse:
+      type: object
+      description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+      properties:
+        id:
+          type: string
+          description: |-
+            ID свойства
+          
+            Строка в формате: "servicename/foos/{foo}/bars/{bar}"
+          
+            Пример: "servicename/foos/myFoo/bars/myBar"
+        displayName:
+          type: string
+          description: Отображаемое имя свойства
+        createTime:
+          type: string
+          description: Дата создания объекта
+          format: date-time
+        updateTime:
+          type: string
+          description: Дата последнего изменения объекта
+          format: date-time
+        deleteTime:
+          type: string
+          description: Время запроса на удаление ресурса
+          format: date-time
+        purgeTime:
+          type: string
+          description: Время удаления ресурса
+          format: date-time
+        usages:
+          type: array
+          description: Связи с другими ресурсами. В зависимости от типа связи операции над ресурсом могут быть ограничены
+          items:
+            $ref: '#/components/schemas/UsageResponse'
+        etag:
+          type: string
+          description: Идентификатор состояния ресурса, позволяет отслеживать изменение ресурса
+        description:
+          type: string
+          description: Описание ресурса
+
+    UsageResponse:
+      type: object
+      description: Связь ресурса с другим ресурсом. В зависимости от типа связи операции над ресурсом могут быть ограничены
+      properties:
+        usageType:
+          type: string
+          description: Тип связи. Помимо стандартных `own` и `use` могут быть добавлены специализированные типы для конкретных сервисов
+        name:
+          type: string
+          description: Имя связи. Требуется для модификации коллекции
+        resource:
+          type: string
+          description: Ссылка на ресурс
+      required:
+        - usageType
+        - name
+        - resource
+
+    WorkloadFederationSpecResponse:
+      type: object
+
+    ResourceStatusResponse:
+      type: object
+      description: Текущее состояние ресурса, вычисляемое системой
+      properties:
+        ready:
+          $ref: '#/components/schemas/ResourceStatusReadyResponse'
+          description: Информация о статусе реконсиляции
+      required:
+        - ready
+
+    ResourceStatusReadyResponse:
+      type: object
+      description: Информация о статусе реконсиляции
+      properties:
+        state:
+          $ref: '#/components/schemas/ResourceStatusState'
+          description: Состояние ресурса
+        message:
+          type: string
+          description: Описание статуса
+          example: Success operation
+      required:
+        - state
+
+    ResourceStatusState:
+      type: string
+      description: Состояние ресурса
+      enum:
+        - "OK"
+        - "FAILED"
+        - "PROCESSING"
+
+    NextPageToken:
+      type: string
+      description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+
+    WorkloadFederationRequest:
+      type: object
+      description: Федерация удостоверений для рабочих нагрузок (Workload Identity Federation)
+      properties:
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataRequest'
+          description: Дополнительная информация о ресурсе
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/WorkloadFederationSpecRequest'
+          description: |-
+            Обязательный объект спецификации федерации рабочих нагрузок. Необходимо передать пустой объект
+          
+            Обязательно для заполнения при создании ресурса
+
+    CommonTypedResourceMetadataRequest:
+      type: object
+      description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
+      properties:
+        displayName:
+          type: string
+          description: Отображаемое имя свойства
+        etag:
+          type: string
+          description: Идентификатор состояния ресурса, позволяет отслеживать изменение ресурса
+        description:
+          type: string
+          description: Описание ресурса
+
+    WorkloadFederationSpecRequest:
+      type: object
 
     ServiceAccountListResponse:
       type: object
@@ -968,42 +1739,6 @@ components:
               format: date-time
               example: 2024-01-01T00:00:00Z
 
-    ResourceStatusResponse:
-      type: object
-      description: Текущее состояние ресурса, вычисляемое системой
-      properties:
-        ready:
-          $ref: '#/components/schemas/ResourceStatusReadyResponse'
-          description: Информация о статусе реконсиляции
-      required:
-        - ready
-
-    ResourceStatusReadyResponse:
-      type: object
-      description: Информация о статусе реконсиляции
-      properties:
-        state:
-          $ref: '#/components/schemas/ResourceStatusState'
-          description: Состояние ресурса
-        message:
-          type: string
-          description: Описание статуса
-          example: Success operation
-      required:
-        - state
-
-    ResourceStatusState:
-      type: string
-      description: Состояние ресурса
-      enum:
-        - "OK"
-        - "FAILED"
-        - "PROCESSING"
-
-    NextPageToken:
-      type: string
-      description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
-
     ServiceAccountRequest:
       type: object
       description: |-
@@ -1042,6 +1777,126 @@ components:
     ServiceAccountSpecRequest:
       type: object
 
+    UserFederationListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Список федераций пользователей
+          items:
+            $ref: '#/components/schemas/UserFederationResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
+    UserFederationResponse:
+      type: object
+      description: Федерация пользователей
+      properties:
+        kind:
+          type: string
+          description: Тип объекта
+          default: iam/v1/userFederation
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
+          description: Дополнительная информация о ресурсе
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/UserFederationSpecResponse'
+          description: Спецификация федерации пользователей
+        status:
+          allOf:
+            - $ref: '#/components/schemas/ResourceStatusResponse'
+          description: Статус федерации пользователей
+          nullable: true
+      required:
+        - spec
+
+    UserFederationSpecResponse:
+      type: object
+      properties:
+        sessionDuration:
+          type: string
+          description: |-
+            Время жизни сессии федеративных пользователей
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+        type:
+          $ref: '#/components/schemas/FederationType'
+          description: Тип федерации
+
+    FederationType:
+      type: string
+      description: Тип федерации
+      enum:
+        - "PUBLIC"
+        - "SUPPORT"
+      default: PUBLIC
+
+    UserFederationRequest:
+      type: object
+      description: Федерация пользователей
+      properties:
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataRequest'
+          description: Дополнительная информация о ресурсе
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/UserFederationSpecRequest'
+          description: |-
+            Спецификация федерации пользователей
+          
+            Обязательно для заполнения при создании ресурса
+
+    UserFederationSpecRequest:
+      type: object
+      properties:
+        sessionDuration:
+          type: string
+          description: |-
+            Время жизни сессии федеративных пользователей
+          
+            Поддерживаются следующие форматы:
+              - ISO 8601: P(n)DT(n)H(n)M(n)S. Допустимые единицы измерения: дни (`D`), часы (`H`), минуты (`M`), секунды (`S`). Только секунды могут быть дробными
+              - Простой формат. Допустимые единицы измерения: `d`, `h`, `m`, `s`, `ms`, `us`, `ns`.
+                Величины должны следовать по убыванию единиц измерения
+              - Число в секундах
+          
+            Отрицательные значения обозначаются префиксом "-", в простом формате могут быть ограничены скобками.
+            Регистр и пробелы игнорируются
+          
+            Примеры:
+              - "PT1S"
+              - "-PT4.2S"
+              - "P1DT2H3M4S"
+              - "42s"
+              - "1h10m42s"
+              - "-(1d 2h 3m 4s 5ms 6us 7ns)"
+              - "42"
+        type:
+          $ref: '#/components/schemas/FederationType'
+          description: Тип федерации
+
     IamOrganizationResponse:
       type: object
       description: 'Сервисная организация: служебные настройки в домене IAM; сейчас — организационные квоты'
@@ -1059,67 +1914,6 @@ components:
         - metadata
         - spec
         - status
-
-    CommonTypedResourceMetadataResponse:
-      type: object
-      description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
-      properties:
-        id:
-          type: string
-          description: |-
-            ID свойства
-          
-            Строка в формате: "servicename/foos/{foo}/bars/{bar}"
-          
-            Пример: "servicename/foos/myFoo/bars/myBar"
-        displayName:
-          type: string
-          description: Отображаемое имя свойства
-        createTime:
-          type: string
-          description: Дата создания объекта
-          format: date-time
-        updateTime:
-          type: string
-          description: Дата последнего изменения объекта
-          format: date-time
-        deleteTime:
-          type: string
-          description: Время запроса на удаление ресурса
-          format: date-time
-        purgeTime:
-          type: string
-          description: Время удаления ресурса
-          format: date-time
-        usages:
-          type: array
-          description: Связи с другими ресурсами. В зависимости от типа связи операции над ресурсом могут быть ограничены
-          items:
-            $ref: '#/components/schemas/UsageResponse'
-        etag:
-          type: string
-          description: Идентификатор состояния ресурса, позволяет отслеживать изменение ресурса
-        description:
-          type: string
-          description: Описание ресурса
-
-    UsageResponse:
-      type: object
-      description: Связь ресурса с другим ресурсом. В зависимости от типа связи операции над ресурсом могут быть ограничены
-      properties:
-        usageType:
-          type: string
-          description: Тип связи. Помимо стандартных `own` и `use` могут быть добавлены специализированные типы для конкретных сервисов
-        name:
-          type: string
-          description: Имя связи. Требуется для модификации коллекции
-        resource:
-          type: string
-          description: Ссылка на ресурс
-      required:
-        - usageType
-        - name
-        - resource
 
     IamOrganizationSpecResponse:
       type: object
@@ -1194,6 +1988,369 @@ components:
       required:
         - name
         - value
+
+    WorkloadFederationProvidersResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Список провайдеров федерации рабочих нагрузок
+          items:
+            $ref: '#/components/schemas/WorkloadFederationProviderResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
+    WorkloadFederationProviderResponse:
+      type: object
+      description: Провайдер федерации удостоверений для рабочих нагрузок (Workload Federation Provider)
+      properties:
+        kind:
+          type: string
+          description: Тип объекта
+          default: iam/v1/workloadFederationProvider
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
+          description: Дополнительная информация о ресурсе
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/WorkloadFederationProviderSpecResponse'
+          description: Спецификация провайдера федерации рабочих нагрузок
+        status:
+          allOf:
+            - $ref: '#/components/schemas/ResourceStatusResponse'
+          description: Статус провайдера федерации рабочих нагрузок
+          nullable: true
+      required:
+        - spec
+
+    WorkloadFederationProviderSpecResponse:
+      type: object
+      properties:
+        oidc:
+          allOf:
+            - $ref: '#/components/schemas/WorkloadOidcProviderConfigResponse'
+          description: Конфигурация OIDC-провайдера федерации рабочих нагрузок
+          nullable: true
+        attributeMapping:
+          $ref: '#/components/schemas/WorkloadProviderAttributeMappingResponse'
+          description: Атрибуты, подлежащие маппингу из токена внешнего IdP
+        condition:
+          type: string
+          description: Условие доступа на CEL (Common Expression Language). Вычисляется по данным из входящего токена рабочей нагрузки до маппинга атрибутов. Обмен токена разрешен, только если выражение истинно
+          example: repository == "git-repository-name"
+      required:
+        - attributeMapping
+        - condition
+
+    WorkloadOidcProviderConfigResponse:
+      type: object
+      description: Конфигурация OIDC-провайдера федерации рабочих нагрузок
+      properties:
+        issuerConfig:
+          $ref: '#/components/schemas/WorkloadOidcIssuerConfigResponse'
+          description: Конфигурация Issuer
+      required:
+        - issuerConfig
+
+    WorkloadOidcIssuerConfigResponse:
+      type: object
+      description: Конфигурация Workload OIDC issuer
+      properties:
+        issuer:
+          type: string
+          description: Основной URL поставщика
+          example: https://idp.domain/oauth2/default
+        jwksUri:
+          type: string
+          description: URL получения ключей валидации токена
+          example: https://idp.domain/oauth2/default/jwks
+        jwks:
+          type: array
+          description: Ключи для валидации токена
+          items:
+            $ref: '#/components/schemas/JsonWebKeyResponse'
+      required:
+        - issuer
+
+    JsonWebKeyResponse:
+      type: object
+      description: Json Web Key (JWK) - публичный криптографический ключ
+      properties:
+        kid:
+          type: string
+          description: (Key ID) уникальный идентификатор ключа
+          example: key-id
+        alg:
+          type: string
+          description: (Algorithm) криптографический алгоритм
+          example: RS256
+        kty:
+          type: string
+          description: (Key Type) тип ключа
+          example: RSA
+        use:
+          type: string
+          description: (Public Key Use) назначение ключа
+          example: sig
+        key_ops:
+          type: array
+          description: (Key Operations) разрешенные операции
+          items:
+            type: string
+            example: verify
+        x5u:
+          type: string
+          description: (X.509 URL) URL-ссылка на сертификат открытого ключа
+          example: https://url.com
+        x5c:
+          type: array
+          description: (X.509 Certificate Chain) массив строк с цепочкой сертификатов X.509
+          items:
+            type: string
+            example: MIIDBTCCAe2gAwIBAgIQ
+        x5t:
+          type: string
+          description: (X.509 Certificate SHA-1 Thumbprint) SHA-1 отпечаток сертификата
+          example: vSg06e6WyA_yS91C80
+        x5t#S256:
+          type: string
+          description: (X.509 Certificate SHA-256 Thumbprint) SHA-256 отпечаток сертификата
+          example: Vp_uX7
+        n:
+          type: string
+          description: (Modulus) Модуль RSA
+          example: u1W45_tX
+        e:
+          type: string
+          description: (Exponent) Публичная экспонента RSA
+          example: AQAB
+        crv:
+          type: string
+          description: (Curve) Название кривой для EC / OKP ключей
+          example: P-256
+        x:
+          type: string
+          description: (X Coordinate) координата X точки на кривой / Публичный ключ для OKP
+          example: MKB1To0G7
+        y:
+          type: string
+          description: (Y Coordinate) координата Y точки на кривой
+          example: 4Etl6SRW2
+      required:
+        - kid
+        - alg
+        - kty
+
+    WorkloadProviderAttributeMappingResponse:
+      type: object
+      description: Атрибуты, подлежащие маппингу из токена внешнего IdP
+      properties:
+        subject:
+          $ref: '#/components/schemas/WorkloadProviderAttributeResponse'
+          description: Атрибут, определяющий уникальный идентификатор пользователя
+        custom:
+          type: object
+          description: Необязательные пользовательские атрибуты
+          additionalProperties:
+            $ref: '#/components/schemas/WorkloadProviderAttributeResponse'
+      required:
+        - subject
+
+    WorkloadProviderAttributeResponse:
+      type: object
+      description: Атрибут провайдера
+      properties:
+        value:
+          type: string
+          description: Значение атрибута
+          example: department
+      required:
+        - value
+
+    WorkloadFederationProviderRequest:
+      type: object
+      description: Провайдер федерации удостоверений для рабочих нагрузок (Workload Federation Provider)
+      properties:
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataRequest'
+          description: Дополнительная информация о ресурсе
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/WorkloadFederationProviderSpecRequest'
+          description: |-
+            Спецификация провайдера федерации рабочих нагрузок
+          
+            Обязательно для заполнения при создании ресурса
+
+    WorkloadFederationProviderSpecRequest:
+      type: object
+      properties:
+        oidc:
+          allOf:
+            - $ref: '#/components/schemas/WorkloadOidcProviderConfigRequest'
+          description: Конфигурация OIDC-провайдера федерации рабочих нагрузок
+          nullable: true
+        attributeMapping:
+          $ref: '#/components/schemas/WorkloadProviderAttributeMappingRequest'
+          description: |-
+            Атрибуты, подлежащие маппингу из токена внешнего IdP
+          
+            Обязательно для заполнения при создании ресурса
+        condition:
+          type: string
+          description: |-
+            Условие доступа на CEL (Common Expression Language). Вычисляется по данным из входящего токена рабочей нагрузки до маппинга атрибутов. Обмен токена разрешен, только если выражение истинно
+          
+            Обязательно для заполнения при создании ресурса
+          example: repository == "git-repository-name"
+
+    WorkloadOidcProviderConfigRequest:
+      type: object
+      description: Конфигурация OIDC-провайдера федерации рабочих нагрузок
+      properties:
+        issuerConfig:
+          $ref: '#/components/schemas/WorkloadOidcIssuerConfigRequest'
+          description: |-
+            Конфигурация Issuer
+          
+            Обязательно для заполнения при создании ресурса
+
+    WorkloadOidcIssuerConfigRequest:
+      type: object
+      description: Конфигурация Workload OIDC issuer
+      properties:
+        issuer:
+          type: string
+          description: |-
+            Основной URL поставщика
+          
+            Обязательно для заполнения при создании ресурса
+          example: https://idp.domain/oauth2/default
+        jwksUri:
+          type: string
+          description: URL получения ключей валидации токена
+          example: https://idp.domain/oauth2/default/jwks
+        jwks:
+          type: array
+          description: |-
+            Ключи для валидации токена
+          
+            Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
+          items:
+            $ref: '#/components/schemas/JsonWebKeyRequest'
+
+    JsonWebKeyRequest:
+      type: object
+      description: Json Web Key (JWK) - публичный криптографический ключ
+      properties:
+        kid:
+          type: string
+          description: |-
+            (Key ID) уникальный идентификатор ключа
+          
+            Обязательно для заполнения при создании ресурса
+          example: key-id
+        alg:
+          type: string
+          description: |-
+            (Algorithm) криптографический алгоритм
+          
+            Обязательно для заполнения при создании ресурса
+          example: RS256
+        kty:
+          type: string
+          description: |-
+            (Key Type) тип ключа
+          
+            Обязательно для заполнения при создании ресурса
+          example: RSA
+        use:
+          type: string
+          description: (Public Key Use) назначение ключа
+          example: sig
+        key_ops:
+          type: array
+          description: |-
+            (Key Operations) разрешенные операции
+          
+            Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
+          items:
+            type: string
+            example: verify
+        x5u:
+          type: string
+          description: (X.509 URL) URL-ссылка на сертификат открытого ключа
+          example: https://url.com
+        x5c:
+          type: array
+          description: |-
+            (X.509 Certificate Chain) массив строк с цепочкой сертификатов X.509
+          
+            Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
+          items:
+            type: string
+            example: MIIDBTCCAe2gAwIBAgIQ
+        x5t:
+          type: string
+          description: (X.509 Certificate SHA-1 Thumbprint) SHA-1 отпечаток сертификата
+          example: vSg06e6WyA_yS91C80
+        x5t#S256:
+          type: string
+          description: (X.509 Certificate SHA-256 Thumbprint) SHA-256 отпечаток сертификата
+          example: Vp_uX7
+        n:
+          type: string
+          description: (Modulus) Модуль RSA
+          example: u1W45_tX
+        e:
+          type: string
+          description: (Exponent) Публичная экспонента RSA
+          example: AQAB
+        crv:
+          type: string
+          description: (Curve) Название кривой для EC / OKP ключей
+          example: P-256
+        x:
+          type: string
+          description: (X Coordinate) координата X точки на кривой / Публичный ключ для OKP
+          example: MKB1To0G7
+        y:
+          type: string
+          description: (Y Coordinate) координата Y точки на кривой
+          example: 4Etl6SRW2
+
+    WorkloadProviderAttributeMappingRequest:
+      type: object
+      description: Атрибуты, подлежащие маппингу из токена внешнего IdP
+      properties:
+        subject:
+          $ref: '#/components/schemas/WorkloadProviderAttributeRequest'
+          description: |-
+            Атрибут, определяющий уникальный идентификатор пользователя
+          
+            Обязательно для заполнения при создании ресурса
+        custom:
+          type: object
+          description: Необязательные пользовательские атрибуты
+          additionalProperties:
+            $ref: '#/components/schemas/WorkloadProviderAttributeRequest'
+
+    WorkloadProviderAttributeRequest:
+      type: object
+      description: Атрибут провайдера
+      properties:
+        value:
+          type: string
+          description: |-
+            Значение атрибута
+          
+            Обязательно для заполнения при создании ресурса
+          example: department
 
     HmacKeyListResponse:
       type: object
@@ -1605,6 +2762,423 @@ components:
           description: Флаг, указывающий на текущее состояние API‑ключа. Активный ключ может использоваться для аутентификации, деактивированный — нет
           default: true
 
+    UserFederationProviderListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          description: Список провайдеров федерации пользователей
+          items:
+            $ref: '#/components/schemas/UserFederationProviderResponse'
+        nextPageToken:
+          $ref: '#/components/schemas/NextPageToken'
+          description: Строка, которую нужно передать в следующем запросе, чтобы получить следующую страницу. Для последней страницы не задан
+      required:
+        - items
+
+    UserFederationProviderResponse:
+      type: object
+      description: Провайдер федерации пользователей
+      properties:
+        kind:
+          type: string
+          description: Тип объекта
+          default: iam/v1/userFederationProvider
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
+          description: Дополнительная информация о ресурсе
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/UserFederationProviderSpecResponse'
+          description: Спецификация провайдера федерации пользователей
+        status:
+          allOf:
+            - $ref: '#/components/schemas/ResourceStatusResponse'
+          description: Статус провайдера федерации пользователей
+          nullable: true
+      required:
+        - spec
+
+    UserFederationProviderSpecResponse:
+      type: object
+      properties:
+        oidc:
+          allOf:
+            - $ref: '#/components/schemas/OidcProviderConfigResponse'
+          description: Конфигурация OIDC-провайдера
+          nullable: true
+        saml:
+          allOf:
+            - $ref: '#/components/schemas/SamlProviderConfigResponse'
+          description: Конфигурация SAML-провайдера
+          nullable: true
+        attributeMapping:
+          $ref: '#/components/schemas/ProviderAttributeMappingResponse'
+          description: Атрибуты, подлежащие маппингу из токена внешнего IdP
+        forceLogin:
+          type: boolean
+          description: Принудительный логин клиента на стороне провайдера
+        enableLogout:
+          type: boolean
+          description: Выход из сессии на стороне IdP
+        condition:
+          type: string
+          description: Условие доступа на CEL (Common Expression Language). Вычисляется по данным токена внешнего IdP до маппинга атрибутов. Доступ разрешен, только если выражение истинно
+      required:
+        - attributeMapping
+
+    OidcProviderConfigResponse:
+      type: object
+      description: Конфигурация OIDC-провайдера
+      properties:
+        issuerConfig:
+          $ref: '#/components/schemas/OidcIssuerConfigResponse'
+          description: Конфигурация Issuer
+        clientConfig:
+          $ref: '#/components/schemas/OidcClientConfigResponse'
+          description: Конфигурация OIDC-клиента
+        webSsoConfig:
+          $ref: '#/components/schemas/OidcWebSsoConfigResponse'
+          description: Конфигурация SSO для OIDC-провайдера
+      required:
+        - issuerConfig
+        - clientConfig
+        - webSsoConfig
+
+    OidcIssuerConfigResponse:
+      type: object
+      description: Конфигурация OIDC issuer
+      properties:
+        issuer:
+          type: string
+          description: Основной URL поставщика
+          example: https://idp.domain/oauth2/default
+        authorizationEndpoint:
+          type: string
+          description: URL авторизации в IdP
+          example: https://{issuerUrl}/authorization_endpoint
+        endSessionEndpoint:
+          type: string
+          description: URL для выхода из IdP
+          example: https://{issuerUrl}/end_session_endpoint
+        tokenEndpoint:
+          type: string
+          description: URL получения токена в IdP
+          example: https://{issuerUrl}/token_endpoint
+        userinfoEndpoint:
+          type: string
+          description: URL получения информации о пользователе в IdP
+          example: https://{issuerUrl}/userinfo_endpoint
+        jwksUri:
+          type: string
+          description: URL получения ключей валидации токена
+          example: https://{issuerUrl}/jwks_uri
+      required:
+        - issuer
+        - authorizationEndpoint
+        - tokenEndpoint
+
+    OidcClientConfigResponse:
+      type: object
+      description: Конфигурация OIDC-клиента
+      properties:
+        clientId:
+          type: string
+          description: Идентификатор клиента
+          example: mws-oidc-client-id
+        clientSecretId:
+          type: string
+          description: Идентификатор секрета
+          example: 76546cfe-a58b-40e6-82ec-edd0a76bacd8
+      required:
+        - clientId
+        - clientSecretId
+
+    OidcWebSsoConfigResponse:
+      type: object
+      description: Конфигурация SSO для OIDC-провайдера
+      properties:
+        additionalScopes:
+          type: array
+          description: Список дополнительных scopes, запрашиваемых у внешнего IdP сверх стандартного набора (`openid`, `email`, `profile`)
+          items:
+            type: string
+          example:
+            - scope1
+            - scope2
+        assertionClaimsBehavior:
+          $ref: '#/components/schemas/AssertionClaimsBehavior'
+          description: Способ получения информации о пользователе
+        responseType:
+          $ref: '#/components/schemas/ResponseType'
+          description: Параметр, определяющий сценарий SSO
+      required:
+        - assertionClaimsBehavior
+        - responseType
+
+    AssertionClaimsBehavior:
+      type: string
+      description: Способ получения информации о пользователе
+      enum:
+        - "ONLY_ID_TOKEN_CLAIMS"
+        - "MERGE_USER_INFO_OVER_ID_TOKEN_CLAIMS"
+
+    ResponseType:
+      type: string
+      description: Параметр, определяющий сценарий SSO
+      enum:
+        - "CODE"
+        - "ID_TOKEN"
+
+    SamlProviderConfigResponse:
+      type: object
+      description: Конфигурация SAML-провайдера
+      properties:
+        rawSamlMetadata:
+          type: string
+          description: Метаданные SAML-провайдера
+          example: <?xml version="1.0" encoding="UTF-8"?>
+
+    ProviderAttributeMappingResponse:
+      type: object
+      description: Атрибуты, подлежащие маппингу из токена внешнего IdP
+      properties:
+        subject:
+          allOf:
+            - $ref: '#/components/schemas/ProviderAttributeResponse'
+          description: Атрибут, определяющий уникальный идентификатор пользователя
+          nullable: true
+        custom:
+          type: object
+          description: Необязательные пользовательские атрибуты
+          additionalProperties:
+            $ref: '#/components/schemas/ProviderAttributeResponse'
+
+    ProviderAttributeResponse:
+      type: object
+      description: Атрибут провайдера
+      properties:
+        value:
+          type: string
+          description: Значение атрибута
+          example: department
+      required:
+        - value
+
+    UserFederationProviderRequest:
+      type: object
+      description: Провайдер федерации пользователей
+      properties:
+        metadata:
+          allOf:
+            - $ref: '#/components/schemas/CommonTypedResourceMetadataRequest'
+          description: Дополнительная информация о ресурсе
+          nullable: true
+        spec:
+          $ref: '#/components/schemas/UserFederationProviderSpecRequest'
+          description: |-
+            Спецификация провайдера федерации пользователей
+          
+            Обязательно для заполнения при создании ресурса
+
+    UserFederationProviderSpecRequest:
+      type: object
+      properties:
+        oidc:
+          allOf:
+            - $ref: '#/components/schemas/OidcProviderConfigRequest'
+          description: Конфигурация OIDC-провайдера
+          nullable: true
+        saml:
+          allOf:
+            - $ref: '#/components/schemas/SamlProviderConfigRequest'
+          description: Конфигурация SAML-провайдера
+          nullable: true
+        attributeMapping:
+          $ref: '#/components/schemas/ProviderAttributeMappingRequest'
+          description: |-
+            Атрибуты, подлежащие маппингу из токена внешнего IdP
+          
+            Обязательно для заполнения при создании ресурса
+        forceLogin:
+          type: boolean
+          description: Принудительный логин клиента на стороне провайдера
+        enableLogout:
+          type: boolean
+          description: Выход из сессии на стороне IdP
+        condition:
+          type: string
+          description: Условие доступа на CEL (Common Expression Language). Вычисляется по данным токена внешнего IdP до маппинга атрибутов. Доступ разрешен, только если выражение истинно
+
+    OidcProviderConfigRequest:
+      type: object
+      description: Конфигурация OIDC-провайдера
+      properties:
+        issuerConfig:
+          $ref: '#/components/schemas/OidcIssuerConfigRequest'
+          description: |-
+            Конфигурация Issuer
+          
+            Обязательно для заполнения при создании ресурса
+        clientConfig:
+          $ref: '#/components/schemas/OidcClientConfigRequest'
+          description: |-
+            Конфигурация OIDC-клиента
+          
+            Обязательно для заполнения при создании ресурса
+        webSsoConfig:
+          $ref: '#/components/schemas/OidcWebSsoConfigRequest'
+          description: |-
+            Конфигурация SSO для OIDC-провайдера
+          
+            Обязательно для заполнения при создании ресурса
+
+    OidcIssuerConfigRequest:
+      type: object
+      description: Конфигурация OIDC issuer
+      properties:
+        issuer:
+          type: string
+          description: |-
+            Основной URL поставщика
+          
+            Обязательно для заполнения при создании ресурса
+          example: https://idp.domain/oauth2/default
+        authorizationEndpoint:
+          type: string
+          description: |-
+            URL авторизации в IdP
+          
+            Обязательно для заполнения при создании ресурса
+          example: https://{issuerUrl}/authorization_endpoint
+        endSessionEndpoint:
+          type: string
+          description: URL для выхода из IdP
+          example: https://{issuerUrl}/end_session_endpoint
+        tokenEndpoint:
+          type: string
+          description: |-
+            URL получения токена в IdP
+          
+            Обязательно для заполнения при создании ресурса
+          example: https://{issuerUrl}/token_endpoint
+        userinfoEndpoint:
+          type: string
+          description: URL получения информации о пользователе в IdP
+          example: https://{issuerUrl}/userinfo_endpoint
+        jwksUri:
+          type: string
+          description: URL получения ключей валидации токена
+          example: https://{issuerUrl}/jwks_uri
+
+    OidcClientConfigRequest:
+      type: object
+      description: Конфигурация OIDC-клиента
+      properties:
+        clientId:
+          type: string
+          description: |-
+            Идентификатор клиента
+          
+            Обязательно для заполнения при создании ресурса
+          example: mws-oidc-client-id
+        clientSecret:
+          allOf:
+            - $ref: '#/components/schemas/ClientSecretRequest'
+          description: Секрет или источник секрета для регистрации клиента OIDC-провайдера
+          nullable: true
+
+    ClientSecretRequest:
+      type: object
+      description: Секрет или источник секрета для регистрации клиента OIDC-провайдера
+      properties:
+        source:
+          type: string
+          description: |-
+            Способ передачи секрета для провайдера
+          
+            Обязательно для заполнения при создании ресурса
+          enum:
+            - "VALUE"
+        value:
+          type: object
+          description: |-
+            Значение секрета или источника секрета
+          
+            Обязательно для заполнения при создании ресурса
+          properties:
+            plainText:
+              type: string
+              description: |-
+                Значение секрета или источника секрета
+              
+                Поле содержит чувствительные данные. Ограничьте доступ к ним
+
+    OidcWebSsoConfigRequest:
+      type: object
+      description: Конфигурация SSO для OIDC-провайдера
+      properties:
+        additionalScopes:
+          type: array
+          description: |-
+            Список дополнительных scopes, запрашиваемых у внешнего IdP сверх стандартного набора (`openid`, `email`, `profile`)
+          
+            Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
+          items:
+            type: string
+          example:
+            - scope1
+            - scope2
+        assertionClaimsBehavior:
+          $ref: '#/components/schemas/AssertionClaimsBehavior'
+          description: |-
+            Способ получения информации о пользователе
+          
+            Обязательно для заполнения при создании ресурса
+        responseType:
+          $ref: '#/components/schemas/ResponseType'
+          description: |-
+            Параметр, определяющий сценарий SSO
+          
+            Обязательно для заполнения при создании ресурса
+
+    SamlProviderConfigRequest:
+      type: object
+      description: Конфигурация SAML-провайдера
+      properties:
+        rawSamlMetadata:
+          type: string
+          description: Метаданные SAML-провайдера
+          example: <?xml version="1.0" encoding="UTF-8"?>
+
+    ProviderAttributeMappingRequest:
+      type: object
+      description: Атрибуты, подлежащие маппингу из токена внешнего IdP
+      properties:
+        subject:
+          allOf:
+            - $ref: '#/components/schemas/ProviderAttributeRequest'
+          description: Атрибут, определяющий уникальный идентификатор пользователя
+          nullable: true
+        custom:
+          type: object
+          description: Необязательные пользовательские атрибуты
+          additionalProperties:
+            $ref: '#/components/schemas/ProviderAttributeRequest'
+
+    ProviderAttributeRequest:
+      type: object
+      description: Атрибут провайдера
+      properties:
+        value:
+          type: string
+          description: |-
+            Значение атрибута
+          
+            Обязательно для заполнения при создании ресурса
+          example: department
+
     ApiError:
       type: object
       description: Описание ошибки (если HTTP-статус отличен от 2xx)
@@ -1762,6 +3336,15 @@ components:
       name: organization
       in: path
       required: true
+      description: Идентификатор организации
+      style: simple
+      schema:
+        type: string
+
+    path_organization_10d8850a:
+      name: organization
+      in: path
+      required: true
       description: Организация.
       style: simple
       schema:
@@ -1772,6 +3355,15 @@ components:
       in: path
       required: true
       description: Путь к проекту.
+      style: simple
+      schema:
+        type: string
+
+    path_provider:
+      name: provider
+      in: path
+      required: true
+      description: Идентификатор провайдера
       style: simple
       schema:
         type: string
@@ -1789,6 +3381,24 @@ components:
       in: path
       required: true
       description: Идентификатор сервисного аккаунта.
+      style: simple
+      schema:
+        type: string
+
+    path_userFederation:
+      name: userFederation
+      in: path
+      required: true
+      description: Идентификатор федерации пользователей
+      style: simple
+      schema:
+        type: string
+
+    path_workloadFederation:
+      name: workloadFederation
+      in: path
+      required: true
+      description: Идентификатор федерации рабочих нагрузок
       style: simple
       schema:
         type: string
@@ -1864,6 +3474,15 @@ components:
       explode: true
       schema:
         type: string
+
+    query_purge:
+      name: purge
+      in: query
+      description: Удалить ресурс без возможности восстановления
+      style: form
+      explode: true
+      schema:
+        type: boolean
 
     query_serviceAccount:
       name: serviceAccount

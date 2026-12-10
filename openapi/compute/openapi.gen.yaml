@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.12.0
+  version: 0.13.0
   title: Compute
   description: Публичная спецификация сервиса Compute
 
@@ -432,7 +432,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ImageResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 409, 500, 503
+          description: Допустимые HTTP-коды ошибок — 400, 403, 409, 412, 500, 503
           content:
             application/json:
               schema:
@@ -456,7 +456,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ImageResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
           content:
             application/json:
               schema:
@@ -599,7 +599,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DiskResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 409, 500, 503
+          description: Допустимые HTTP-коды ошибок — 400, 403, 409, 412, 500, 503
           content:
             application/json:
               schema:
@@ -623,7 +623,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DiskResponse'
         default:
-          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 500
+          description: Допустимые HTTP-коды ошибок — 400, 403, 404, 412, 500
           content:
             application/json:
               schema:

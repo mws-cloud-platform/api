@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.12.0
+  version: 0.13.0
   title: Content Delivery Network (CDN)
   description: Публичная спецификация сервиса Content Delivery Network (CDN)
 
@@ -476,6 +476,9 @@ components:
           description: Список доменов 3-го уровня или выше, по которым будет доступен CDN помимо сгенерированного домена
           items:
             type: string
+          example:
+            - static.domain.ru
+            - cdn.subdomain.domain.com
           nullable: true
         forceHttps:
           type: boolean
@@ -1312,6 +1315,9 @@ components:
             Простая коллекция. При обновлении ресурса простая коллекция, переданная в запросе, полностью заменяет существующую. Подробнее см. в описании метода `Upsert`
           items:
             type: string
+          example:
+            - static.domain.ru
+            - cdn.subdomain.domain.com
           nullable: true
         forceHttps:
           type: boolean
