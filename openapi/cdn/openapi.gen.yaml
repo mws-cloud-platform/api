@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.13.0
+  version: 0.15.0
   title: Content Delivery Network (CDN)
   description: Публичная спецификация сервиса Content Delivery Network (CDN)
 

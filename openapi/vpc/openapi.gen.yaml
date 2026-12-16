@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.13.0
+  version: 0.15.0
   title: Virtual Private Cloud (VPC)
   description: Публичная спецификация сервиса Virtual Private Cloud (VPC)
 
@@ -2810,6 +2810,14 @@ components:
             - $ref: '#/components/schemas/ResourceAddressSpecOrRefResponse'
           description: Адрес точки доступа из сети потребителя, через которого будет выполняться обращение к сервису производителя
           nullable: true
+        globalAccess:
+          type: boolean
+          description: |-
+            Флаг межрегиональной доступности. Если включен, то точка доступа будет доступна из подсетей в другом регионе. По умолчанию выключен
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
+          nullable: true
 
     ServiceEndpointTargetSpecResponse:
       type: object
@@ -3054,6 +3062,14 @@ components:
           allOf:
             - $ref: '#/components/schemas/ResourceAddressSpecOrRefRequest'
           description: Адрес точки доступа из сети потребителя, через которого будет выполняться обращение к сервису производителя
+          nullable: true
+        globalAccess:
+          type: boolean
+          description: |-
+            Флаг межрегиональной доступности. Если включен, то точка доступа будет доступна из подсетей в другом регионе. По умолчанию выключен
+          
+            Неизменяемое поле. Задается только при создании ресурса.
+            При обновлении ресурса можно передать только текущее значение
           nullable: true
 
     ServiceEndpointTargetSpecRequest:

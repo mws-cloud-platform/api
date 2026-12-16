@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.13.0
+  version: 0.15.0
   title: Managed ClickHouse
   description: Публичная спецификация сервиса Managed ClickHouse
 
@@ -1252,7 +1252,7 @@ components:
           type: number
           description: Соотношение свободного дискового пространства на SSD дисках кластера (от 0.01 до 1) Когда это соотношение превышает значение параметра конфигурации, ClickHouse начинает перемещать данные в следующий том по порядку
           format: float64
-          default: 0.1
+          default: 0.2
           example: 0.3
         dataCachingEnabled:
           type: boolean
@@ -1398,11 +1398,13 @@ components:
                   * `STOPPED`      - Остановлен;
                   * `STARTING`     - Запуск ранее остановленного;
                   * `UPDATING`     - Выполняется обновление;
+                  * `BACKING_UP`   - Выполняется резервное копирование;
                   * `ERROR`        - Произошла ошибка, требуется участие команды поддержки;
                   * `DELETING`     - Удаляется;
                   * `DELETED`      - Удалён;
                   * `UNIDENTIFIED` - Не удаётся определить статус;
-                  * `RESTORING`    - Восстанавливается
+                  * `RESTORING`    - Восстанавливается.
+                  * `MAINTENANCE`  - Ведутся работы по техобслуживанию
             cluster:
               allOf:
                 - $ref: '#/components/schemas/ClickhouseClusterResourceResponse'
@@ -1465,11 +1467,13 @@ components:
           * `STOPPED`      - Остановлен;
           * `STARTING`     - Запуск ранее остановленного;
           * `UPDATING`     - Выполняется обновление;
+          * `BACKING_UP`   - Выполняется резервное копирование;
           * `ERROR`        - Произошла ошибка, требуется участие команды поддержки;
           * `DELETING`     - Удаляется;
           * `DELETED`      - Удалён;
           * `UNIDENTIFIED` - Не удаётся определить статус;
-          * `RESTORING`    - Восстанавливается
+          * `RESTORING`    - Восстанавливается.
+          * `MAINTENANCE`  - Ведутся работы по техобслуживанию
       enum:
         - "CREATING"
         - "RUNNING"
@@ -1477,11 +1481,13 @@ components:
         - "STOPPED"
         - "STARTING"
         - "UPDATING"
+        - "BACKING_UP"
         - "ERROR"
         - "UNIDENTIFIED"
         - "DELETING"
         - "DELETED"
         - "RESTORING"
+        - "MAINTENANCE"
 
     ClickhouseClusterResourceResponse:
       type: object
@@ -2329,7 +2335,7 @@ components:
           type: number
           description: Соотношение свободного дискового пространства на SSD дисках кластера (от 0.01 до 1) Когда это соотношение превышает значение параметра конфигурации, ClickHouse начинает перемещать данные в следующий том по порядку
           format: float64
-          default: 0.1
+          default: 0.2
           example: 0.3
         dataCachingEnabled:
           type: boolean

@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.13.0
+  version: 0.15.0
   title: Key Management Service (KMS)
   description: Публичная спецификация сервиса Key Management Service (KMS)
 

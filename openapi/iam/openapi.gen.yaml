@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.13.0
+  version: 0.15.0
   title: Identity and Access Management (IAM)
   description: Публичная спецификация сервиса Identity and Access Management (IAM)
 
@@ -513,31 +513,6 @@ paths:
       responses:
         "204":
           description: No Content
-        default:
-          description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 500
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ApiError'
-
-  /iam/v1/iamOrganizations/{organization}:
-    get:
-      tags:
-        - iamOrganization
-      summary: Получение сервисной организации
-      description: Возвращает запрошенные значения квот в spec и подтверждённые сервисами(рантаймами IAM) значения и потребление в status
-      operationId: GetIamOrganization
-      parameters:
-        - $ref: "#/components/parameters/path_organization_10d8850a"
-      security:
-        - Authorization: []
-      responses:
-        "200":
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/IamOrganizationResponse'
         default:
           description: Допустимые HTTP-коды ошибок — 400, 401, 403, 404, 500
           content:
@@ -1897,98 +1872,6 @@ components:
           $ref: '#/components/schemas/FederationType'
           description: Тип федерации
 
-    IamOrganizationResponse:
-      type: object
-      description: 'Сервисная организация: служебные настройки в домене IAM; сейчас — организационные квоты'
-      properties:
-        metadata:
-          $ref: '#/components/schemas/CommonTypedResourceMetadataResponse'
-          description: Набор общих для всех пользовательских объектов атрибутов. Может быть расширен атрибутами, специфичными для контейнеров
-        spec:
-          $ref: '#/components/schemas/IamOrganizationSpecResponse'
-          description: Запрошенные значения организационных квот
-        status:
-          $ref: '#/components/schemas/IamOrganizationStatusResponse'
-          description: Общее состояние доставки квот и фактические значения, подтверждённые сервисами(рантаймы IAM)
-      required:
-        - metadata
-        - spec
-        - status
-
-    IamOrganizationSpecResponse:
-      type: object
-      description: Запрошенные значения организационных квот
-      properties:
-        quotas:
-          type: array
-          description: Набор квот с запрашиваемыми значениями
-          items:
-            $ref: '#/components/schemas/OrgQuotaValueResponse'
-      required:
-        - quotas
-
-    OrgQuotaValueResponse:
-      type: object
-      description: Запрошенное значение организационной квоты
-      properties:
-        name:
-          type: string
-          description: Имя квоты из реестра организационных квот
-          example: projectCount
-        value:
-          type: string
-          description: Значение квоты. Формат разбирается сервисом-приёмником; null не поддерживается
-          example: "20"
-        unit:
-          $ref: '#/components/schemas/OrgQuotaValueUnit'
-          description: Тип квоты
-      required:
-        - name
-        - value
-        - unit
-
-    OrgQuotaValueUnit:
-      type: string
-      description: Тип квоты
-      enum:
-        - "COUNT"
-        - "RATE"
-
-    IamOrganizationStatusResponse:
-      type: object
-      description: Общее состояние доставки квот и фактические значения, подтверждённые сервисами(рантаймы IAM)
-      allOf:
-        - $ref: '#/components/schemas/ResourceStatusResponse'
-        - type: object
-          properties:
-            quotas:
-              type: array
-              description: Набор квот с актуальными значениями
-              items:
-                $ref: '#/components/schemas/OrgQuotaStatusResponse'
-          required:
-            - quotas
-
-    OrgQuotaStatusResponse:
-      type: object
-      description: Фактическое значение организационной квоты и её потребление в сервисе-приёмнике
-      properties:
-        name:
-          type: string
-          description: Имя организационной квоты
-          example: projectCount
-        value:
-          type: string
-          description: Фактическое значение, подтверждённое сервисом-приёмником
-          example: "20"
-        usage:
-          type: string
-          description: Текущее потребление квоты, если сервис-приёмник его возвращает
-          example: "7"
-      required:
-        - name
-        - value
-
     WorkloadFederationProvidersResponse:
       type: object
       properties:
@@ -3337,15 +3220,6 @@ components:
       in: path
       required: true
       description: Идентификатор организации
-      style: simple
-      schema:
-        type: string
-
-    path_organization_10d8850a:
-      name: organization
-      in: path
-      required: true
-      description: Организация.
       style: simple
       schema:
         type: string

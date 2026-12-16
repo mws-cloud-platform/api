@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.13.0
+  version: 0.15.0
   title: Managed Kafka
   description: Публичная спецификация сервиса Managed Kafka
 
@@ -1330,6 +1330,11 @@ components:
         iops:
           $ref: '#/components/schemas/KafkaDataDiskIops'
           description: Количество дисковых операций в секунду
+        autoscaling:
+          allOf:
+            - $ref: '#/components/schemas/KafkaDataDiskAutoscalingSpecResponse'
+          description: Политика автоматического увеличения размера диска. Если не задана, автоувеличение выключено
+          nullable: true
       required:
         - size
 
@@ -1347,6 +1352,39 @@ components:
       description: Количество дисковых операций в секунду
       format: int32
       example: 1000
+
+    KafkaDataDiskAutoscalingSpecResponse:
+      type: object
+      description: Политика автоувеличения диска с данными по занятости файловой системы
+      properties:
+        usageThresholdPercent:
+          type: integer
+          description: Порог занятости файловой системы в процентах, при котором запускается увеличение
+          format: int32
+        growthPercent:
+          type: integer
+          description: Размер одного шага увеличения в процентах от текущего размера диска
+          format: int32
+        maxSize:
+          type: string
+          description: |-
+            Максимальный размер диска. Должен быть не меньше заданного размера диска
+          
+            Размер в байтах. Формат: <число> [единица измерения].
+            Допустимые единицы измерения: `B`, `KB`, `MB`, `GB`, `TB`, `PB`, `EB`, `ZB`, `YB`, `RB`, `QB`. По умолчанию: `B`.
+            Допустимые значения — положительные целые числа и дробные числа с ненулевой целой частью.
+            Значение базовой единицы измерения (в байтах) должно оставаться целым.
+            Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются
+          
+            Примеры:
+              - "1"
+              - "1 B"
+              - "1024 kb"
+              - "1.5 TB"
+      required:
+        - usageThresholdPercent
+        - growthPercent
+        - maxSize
 
     KafkaAllocationResponse:
       type: object
@@ -1671,6 +1709,22 @@ components:
       type: object
       description: Параметры диска с данными на узле кластера Managed Kafka
       properties:
+        size:
+          type: string
+          description: |-
+            Фактический размер диска. Может превышать размер из спецификации при автоувеличении
+          
+            Размер в байтах. Формат: <число> [единица измерения].
+            Допустимые единицы измерения: `B`, `KB`, `MB`, `GB`, `TB`, `PB`, `EB`, `ZB`, `YB`, `RB`, `QB`. По умолчанию: `B`.
+            Допустимые значения — положительные целые числа и дробные числа с ненулевой целой частью.
+            Значение базовой единицы измерения (в байтах) должно оставаться целым.
+            Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются
+          
+            Примеры:
+              - "1"
+              - "1 B"
+              - "1024 kb"
+              - "1.5 TB"
         iops:
           $ref: '#/components/schemas/KafkaDataDiskIops'
           description: Количество дисковых операций в секунду
@@ -2203,6 +2257,48 @@ components:
         iops:
           $ref: '#/components/schemas/KafkaDataDiskIops'
           description: Количество дисковых операций в секунду
+        autoscaling:
+          allOf:
+            - $ref: '#/components/schemas/KafkaDataDiskAutoscalingSpecRequest'
+          description: Политика автоматического увеличения размера диска. Если не задана, автоувеличение выключено
+          nullable: true
+
+    KafkaDataDiskAutoscalingSpecRequest:
+      type: object
+      description: Политика автоувеличения диска с данными по занятости файловой системы
+      properties:
+        usageThresholdPercent:
+          type: integer
+          description: |-
+            Порог занятости файловой системы в процентах, при котором запускается увеличение
+          
+            Обязательно для заполнения при создании ресурса
+          format: int32
+        growthPercent:
+          type: integer
+          description: |-
+            Размер одного шага увеличения в процентах от текущего размера диска
+          
+            Обязательно для заполнения при создании ресурса
+          format: int32
+        maxSize:
+          type: string
+          description: |-
+            Максимальный размер диска. Должен быть не меньше заданного размера диска
+          
+            Размер в байтах. Формат: <число> [единица измерения].
+            Допустимые единицы измерения: `B`, `KB`, `MB`, `GB`, `TB`, `PB`, `EB`, `ZB`, `YB`, `RB`, `QB`. По умолчанию: `B`.
+            Допустимые значения — положительные целые числа и дробные числа с ненулевой целой частью.
+            Значение базовой единицы измерения (в байтах) должно оставаться целым.
+            Регистр и лишние пробелы перед строкой, после строки и между ее частями игнорируются
+          
+            Обязательно для заполнения при создании ресурса
+          
+            Примеры:
+              - "1"
+              - "1 B"
+              - "1024 kb"
+              - "1.5 TB"
 
     KafkaAllocationRequest:
       type: object
