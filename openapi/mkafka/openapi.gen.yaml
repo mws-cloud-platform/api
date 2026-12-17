@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.15.0
+  version: 0.16.0
   title: Managed Kafka
   description: Публичная спецификация сервиса Managed Kafka
 
@@ -1361,10 +1361,6 @@ components:
           type: integer
           description: Порог занятости файловой системы в процентах, при котором запускается увеличение
           format: int32
-        growthPercent:
-          type: integer
-          description: Размер одного шага увеличения в процентах от текущего размера диска
-          format: int32
         maxSize:
           type: string
           description: |-
@@ -1383,7 +1379,6 @@ components:
               - "1.5 TB"
       required:
         - usageThresholdPercent
-        - growthPercent
         - maxSize
 
     KafkaAllocationResponse:
@@ -2271,13 +2266,6 @@ components:
           type: integer
           description: |-
             Порог занятости файловой системы в процентах, при котором запускается увеличение
-          
-            Обязательно для заполнения при создании ресурса
-          format: int32
-        growthPercent:
-          type: integer
-          description: |-
-            Размер одного шага увеличения в процентах от текущего размера диска
           
             Обязательно для заполнения при создании ресурса
           format: int32

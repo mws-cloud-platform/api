@@ -3,7 +3,7 @@
 openapi: 3.0.3
 
 info:
-  version: 0.15.0
+  version: 0.16.0
   title: Key Management Service (KMS)
   description: Публичная спецификация сервиса Key Management Service (KMS)
 
@@ -973,6 +973,7 @@ components:
           properties:
             rotation:
               type: object
+              description: Сведения о последней и следующей запланированной ротации криптографического ключа и его текущей основной версии
               properties:
                 lastTime:
                   type: string
@@ -1667,6 +1668,7 @@ components:
       properties:
         items:
           type: array
+          description: Список назначенных ролей для доступа к ключу KMS
           items:
             $ref: '#/components/schemas/CryptoKeyRoleBindingResponse'
         nextPageToken:
